@@ -47,9 +47,9 @@
     "next": "^14.0.0 || ^15.0.0"
   },
   "devDependencies": {
-    "@types/node": "^20.11.24",
+    "@types/node": "^26.6.11",
     "next": "^14.2.0",
-    "tsup": "^8.0.2",
-    "typescript": "^5.3.3"
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2"
   }
 }

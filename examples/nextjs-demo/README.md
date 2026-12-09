@@ -25,7 +25,8 @@ Run the setup script to automatically configure the demo:
 ```
 
 This will:
-- Install all dependencies  
+
+- Install all dependencies
 - Create `.env.local` from template
 - Generate secure `NEXTAUTH_SECRET`
 - Show next steps
@@ -75,31 +76,37 @@ Open [http://localhost:3000](http://localhost:3000) to see the demo.
 ## Demo Pages
 
 ### `/` - Home
+
 - Overview of AuthKit features
 - Quick links to demo sections
 - Authentication status display
 
 ### `/auth/signin` - OIDC Sign-In
+
 - SSOJet OIDC authentication flow
 - Custom branded sign-in experience
 - Automatic redirect after login
 
 ### `/dashboard` - Main Dashboard (Protected)
-- User profile and organization information  
+
+- User profile and organization information
 - Team management interface
 - Quick action cards for all features
 
 ### `/dashboard/team` - Team Manager Widget (Protected)
+
 - Full-featured team management component
 - Members, invites, roles, and audit logs
 - Theme customization demo
 
 ### `/dashboard/api-test` - API Testing (Protected)
+
 - Test API connectivity
 - Validate configuration
 - Debug API responses
 
 ### `/dashboard/webhooks` - Webhook Testing (Protected)
+
 - Webhook event simulation
 - SCIM provisioning testing
 - Event log viewer
@@ -109,12 +116,14 @@ Open [http://localhost:3000](http://localhost:3000) to see the demo.
 The demo focuses on **essential integration points only**:
 
 ### What the Demo Shows
+
 - ✅ **OIDC Authentication**: Complete sign-in flow with SSOJet
 - ✅ **TeamManager Widget**: Direct usage of `@ssojet/authkit-team`
 - ✅ **Session Integration**: Organization ID from authenticated user
 - ✅ **Environment Setup**: Configuration for SSOJet APIs
 
-### What AuthKit Handles Automatically  
+### What AuthKit Handles Automatically
+
 - 🔧 **API Routes**: Team management APIs handled by `@ssojet/authkit-next`
 - 🔧 **Data Fetching**: Widget makes direct calls to SSOJet APIs
 - 🔧 **SCIM Provisioning**: Webhook processing via `@ssojet/authkit-webhooks`
@@ -139,12 +148,15 @@ ngrok http 3000
 ## Customization Examples
 
 ### Custom Theme
+
 See `app/dashboard/team/page.tsx` for theme customization examples.
 
 ### Custom Components
+
 Check `components/` directory for custom component implementations.
 
 ### API Integration
+
 Review `lib/api.ts` for direct SSOJetClient usage examples.
 
 ## Troubleshooting

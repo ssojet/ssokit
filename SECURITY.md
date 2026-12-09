@@ -29,23 +29,27 @@ Please include the following information:
 When using SSOJet AuthKit:
 
 ### 1. Environment Variables
+
 - **Never** commit `.env` files to version control
 - Store secrets in secure environment variable stores (Vercel, AWS Secrets Manager, etc.)
 - Use different API keys for development and production
 
 ### 2. API Keys
+
 - Keep `SSOJET_API_KEY` server-side only
 - Never expose API keys in client-side code
 - Rotate keys periodically
 - Use scoped keys with minimal permissions
 
 ### 3. Webhook Secrets
+
 - Always verify webhook signatures using `verifySignature()`
 - Use `SSOJET_WEBHOOK_SECRET` from environment, never hardcode
 - Implement request timeout handling
 - Log failed verification attempts for monitoring
 
 ### 4. Route Handlers
+
 - Implement authentication middleware for all routes
 - Verify user has access to requested organizations
 - Rate limit API endpoints
@@ -71,7 +75,7 @@ export async function middleware(request: NextRequest) {
   const orgId = pathParts[orgIdIndex];
 
   // Verify user has access to this org
-  if (!await userHasAccessToOrg(session.userId, orgId)) {
+  if (!(await userHasAccessToOrg(session.userId, orgId))) {
     return new NextResponse('Forbidden', { status: 403 });
   }
 
@@ -84,6 +88,7 @@ export const config = {
 ```
 
 ### 5. SCIM Integration
+
 - Use TLS/HTTPS for SCIM endpoints
 - Store `SCIM_TOKEN` securely
 - Validate SCIM responses
@@ -91,12 +96,14 @@ export const config = {
 - Monitor SCIM operation failures
 
 ### 6. Client-Side
+
 - Only pass safe, public config to `AuthKitProvider`
 - Never include API keys in frontend bundles
 - Validate user permissions before showing UI elements
 - Use Content Security Policy (CSP) headers
 
 ### 7. Dependencies
+
 - Keep dependencies up to date
 - Run `pnpm audit` regularly
 - Use `pnpm audit fix` to patch vulnerabilities

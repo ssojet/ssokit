@@ -11,8 +11,8 @@ export default function TeamPage() {
   const { data: session, status } = useSession();
 
   // Create SSOJet client instance with user's access token (must be at top level)
-  const ssojetClient = useMemo(() => 
-    session?.accessToken ? new SSOJetClient(session.accessToken) : null, 
+  const ssojetClient = useMemo(
+    () => (session?.accessToken ? new SSOJetClient(session.accessToken) : null),
     [session?.accessToken]
   );
 
@@ -46,7 +46,7 @@ export default function TeamPage() {
 
   // Get the first organization from the user's organizations
   const userOrganizations = session.user.organizations || [];
-  
+
   if (userOrganizations.length === 0) {
     return (
       <div>
@@ -57,16 +57,18 @@ export default function TeamPage() {
               <div className="flex">
                 <div className="flex-shrink-0">
                   <svg className="h-5 w-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                    <path
+                      fillRule="evenodd"
+                      d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                      clipRule="evenodd"
+                    />
                   </svg>
                 </div>
                 <div className="ml-3">
-                  <h3 className="text-sm font-medium text-yellow-800">
-                    No Organizations Found
-                  </h3>
+                  <h3 className="text-sm font-medium text-yellow-800">No Organizations Found</h3>
                   <div className="mt-2 text-sm text-yellow-700">
                     <p>
-                      You don't have access to any organizations. Please contact your administrator 
+                      You don't have access to any organizations. Please contact your administrator
                       to get access to an organization before using team management features.
                     </p>
                   </div>
@@ -83,7 +85,7 @@ export default function TeamPage() {
   const organizationId = primaryOrg.id;
   const currentUserId = session.user.id;
   const currentUserEmail = session.user.email || 'unknown@example.com';
-  const hasAdminRole = primaryOrg.roles.some(role => 
+  const hasAdminRole = primaryOrg.roles.some((role) =>
     ['admin', 'owner', 'Admin', 'Owner'].includes(role)
   );
 
@@ -121,15 +123,20 @@ export default function TeamPage() {
               <div className="flex items-center">
                 <div className="flex-shrink-0">
                   <svg className="h-5 w-5 text-blue-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                    <path
+                      fillRule="evenodd"
+                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                      clipRule="evenodd"
+                    />
                   </svg>
                 </div>
                 <div className="ml-3">
                   <p className="text-sm text-blue-700">
-                    <strong>Multiple Organizations:</strong> You have access to {userOrganizations.length} organizations. 
-                    Currently managing <strong>{primaryOrg.name}</strong>. 
+                    <strong>Multiple Organizations:</strong> You have access to{' '}
+                    {userOrganizations.length} organizations. Currently managing{' '}
+                    <strong>{primaryOrg.name}</strong>.
                     <span className="block mt-1">
-                      Organizations: {userOrganizations.map(org => org.name).join(', ')}
+                      Organizations: {userOrganizations.map((org) => org.name).join(', ')}
                     </span>
                   </p>
                 </div>
@@ -160,8 +167,16 @@ export default function TeamPage() {
               {!hasAdminRole && (
                 <div className="text-sm text-gray-500">
                   <span className="inline-flex items-center">
-                    <svg className="h-4 w-4 text-gray-400 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                      <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+                    <svg
+                      className="h-4 w-4 text-gray-400 mr-1"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                     Read-only access
                   </span>
@@ -192,11 +207,21 @@ export default function TeamPage() {
             <div className="mt-8 bg-gray-100 rounded-md p-4">
               <h4 className="text-sm font-medium text-gray-900 mb-2">Debug Information</h4>
               <div className="text-xs text-gray-600 space-y-1">
-                <div><strong>Organization ID:</strong> {organizationId}</div>
-                <div><strong>Current User ID:</strong> {currentUserId}</div>
-                <div><strong>User Roles:</strong> {primaryOrg.roles.join(', ')}</div>
-                <div><strong>Admin Access:</strong> {hasAdminRole ? 'Yes' : 'No'}</div>
-                <div><strong>API Base:</strong> /api/authkit</div>
+                <div>
+                  <strong>Organization ID:</strong> {organizationId}
+                </div>
+                <div>
+                  <strong>Current User ID:</strong> {currentUserId}
+                </div>
+                <div>
+                  <strong>User Roles:</strong> {primaryOrg.roles.join(', ')}
+                </div>
+                <div>
+                  <strong>Admin Access:</strong> {hasAdminRole ? 'Yes' : 'No'}
+                </div>
+                <div>
+                  <strong>API Base:</strong> /api/authkit
+                </div>
               </div>
             </div>
           )}

@@ -30,7 +30,7 @@ export function InviteDialog({
 
   // Set default role when roles are available
   useEffect(() => {
-    if (roles && roles.length > 0 && !roles.find(r => r.name === role) && roles[0]) {
+    if (roles && roles.length > 0 && !roles.find((r) => r.name === role) && roles[0]) {
       setRole(roles[0].name);
     }
   }, [roles, role]);
@@ -148,9 +148,7 @@ export function InviteDialog({
                 </option>
               ))}
             </select>
-            <p className="sk-help-text">
-              {roles.find((r) => r.name === role)?.description}
-            </p>
+            <p className="sk-help-text">{roles.find((r) => r.name === role)?.description}</p>
           </div>
 
           {error && (

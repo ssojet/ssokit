@@ -38,12 +38,12 @@ const handler = createWebhookHandler({
     // Handle all other events
     '*': async (event) => {
       console.log('Unhandled event:', event.event);
-    }
+    },
   },
   onError: (error, event) => {
     console.error('Webhook error:', error, event);
     // Optional: Send to error tracking service
-  }
+  },
 });
 
 export async function POST(request: Request) {
@@ -60,7 +60,8 @@ import { createExpressWebhookHandler } from '@ssojet/ssokit-webhooks';
 const app = express();
 
 // IMPORTANT: Use express.raw() middleware to get raw body for signature verification
-app.post('/webhooks/ssojet',
+app.post(
+  '/webhooks/ssojet',
   express.raw({ type: 'application/json' }),
   createExpressWebhookHandler({
     secret: process.env.SSOJET_WEBHOOK_SECRET!,
@@ -81,11 +82,13 @@ app.listen(3000, () => console.log('Server listening on port 3000'));
 ## Supported Events
 
 ### User Events
+
 - `user.created` - New user account established
 - `user.updated` - User profile or attributes modified
 - `user.deleted` - User account permanently removed
 
 ### Directory Synchronization Events
+
 - `group.created` - New user group established via SCIM
 - `group.updated` - Group attributes or settings modified
 - `group.deleted` - User group removed
@@ -93,11 +96,13 @@ app.listen(3000, () => console.log('Server listening on port 3000'));
 - `user.group.removed` - Group membership removal
 
 ### Team Invite Events
+
 - `invitation.sent` - Invite email sent to user
 - `invitation.accepted` - User accepted the invite and joined
 - `invitation.revoked` - Invite was cancelled or expired
 
 ### Tenant Events
+
 - `tenant.created` - New tenant/organization created
 
 ## Event Payloads
@@ -223,6 +228,7 @@ The webhook handler automatically verifies webhook signatures using HMAC-SHA256.
 3. Use environment variables to store it
 
 The signature is expected in the `x-ssojet-signature` or `x-webhook-signature` header with the format:
+
 ```
 t=<timestamp>,v1=<signature>
 ```
@@ -241,14 +247,14 @@ const handler = createWebhookHandler({
   onError: (error, event) => {
     // Custom error handling
     console.error('Error processing webhook:', error);
-    
+
     if (event) {
       console.error('Event:', event.event, event.event_id);
     }
-    
+
     // Optional: Send to error tracking service like Sentry
     // Sentry.captureException(error);
-  }
+  },
 });
 ```
 
@@ -274,18 +280,18 @@ import { verifySignature, parseEvent } from '@ssojet/ssokit-webhooks';
 export async function POST(request: Request) {
   const body = await request.text();
   const signature = request.headers.get('x-ssojet-signature');
-  
+
   const isValid = verifySignature({
     rawBody: body,
     header: signature!,
     secret: process.env.SSOJET_WEBHOOK_SECRET!,
     tolerance: 300, // 5 minutes
   });
-  
+
   if (!isValid) {
     return new Response('Invalid signature', { status: 401 });
   }
-  
+
   const event = parseEvent(body);
   // Handle event...
 }
@@ -298,12 +304,20 @@ const handler = createWebhookHandler({
   secret: process.env.SSOJET_WEBHOOK_SECRET!,
   handlers: {
     // Only handle user events
-    'user.created': async (event) => { /* ... */ },
-    'user.updated': async (event) => { /* ... */ },
-    'user.deleted': async (event) => { /* ... */ },
-    
+    'user.created': async (event) => {
+      /* ... */
+    },
+    'user.updated': async (event) => {
+      /* ... */
+    },
+    'user.deleted': async (event) => {
+      /* ... */
+    },
+
     // Ignore all other events
-    '*': async () => { /* do nothing */ }
+    '*': async () => {
+      /* do nothing */
+    },
   },
 });
 ```

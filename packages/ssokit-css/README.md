@@ -26,9 +26,7 @@ import '@ssojet/authkit-css/styles.css';
 ### Apply Theme via Class
 
 ```tsx
-<div className="ak-root ak-theme-dark">
-  {/* Your AuthKit widgets */}
-</div>
+<div className="ak-root ak-theme-dark">{/* Your AuthKit widgets */}</div>
 ```
 
 ### Apply Theme via JavaScript
@@ -53,33 +51,32 @@ applyTheme(element, {
 // tailwind.config.js
 module.exports = {
   presets: [require('@ssojet/authkit-css/tailwind/preset.cjs')],
-  content: [
-    './node_modules/@ssojet/**/*.{js,ts,jsx,tsx}',
-    './app/**/*.{ts,tsx}',
-  ],
+  content: ['./node_modules/@ssojet/**/*.{js,ts,jsx,tsx}', './app/**/*.{ts,tsx}'],
 };
 ```
 
 Then use Tailwind utilities:
 
 ```tsx
-<button className="bg-ak-primary text-ak-primary-fg rounded-ak h-ak-input">
-  Click me
-</button>
+<button className="bg-ak-primary text-ak-primary-fg rounded-ak h-ak-input">Click me</button>
 ```
 
 ## Theme Presets
 
 ### Light (default)
+
 Clean, bright interface with subtle shadows.
 
 ### Dark
+
 High-contrast dark mode optimized for low-light environments.
 
 ### Minimal
+
 Flat design with minimal shadows and borders.
 
 ### Enterprise
+
 Professional, polished look with refined typography.
 
 ## Customization

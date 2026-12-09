@@ -28,7 +28,7 @@ export function TeamManagement({ organizationId }: TeamManagementProps) {
         <h2 className="text-xl font-semibold mb-4">Authentication Required</h2>
         <p className="text-gray-600 mb-4">Please log in to manage your team.</p>
         <button
-          onClick={() => window.location.href = '/api/auth/signin'}
+          onClick={() => (window.location.href = '/api/auth/signin')}
           className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
         >
           Sign In

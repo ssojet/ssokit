@@ -30,11 +30,7 @@ import '@ssojet/authkit-team/styles.css';
 function App() {
   return (
     <AuthKitProvider config={{ apiBase: '/api/authkit' }}>
-      <TeamManager
-        organizationId="org_123"
-        currentUserId="user_456"
-        showAuditLog
-      />
+      <TeamManager organizationId="org_123" currentUserId="user_456" showAuditLog />
     </AuthKitProvider>
   );
 }
@@ -49,7 +45,7 @@ import { useMembers, useRoles } from '@ssojet/authkit-react';
 function CustomTeamUI() {
   const { data: members } = useMembers('org_123');
   const { data: roles } = useRoles('org_123');
-  
+
   return (
     <MembersTable
       members={members || []}
@@ -73,17 +69,17 @@ Main component that orchestrates team management UI.
 
 #### Props
 
-| Prop | Type | Required | Description |
-|------|------|----------|-------------|
-| `organizationId` | `string` | ✅ | Organization ID to manage |
-| `currentUserId` | `string` | ❌ | Current user ID (for permissions) |
-| `apiBase` | `string` | ❌ | API base URL (defaults to context config) |
-| `showAuditLog` | `boolean` | ❌ | Show audit log tab |
-| `slots` | `TeamManagerSlots` | ❌ | Custom UI slots |
-| `className` | `string` | ❌ | Additional CSS class |
-| `onMemberAdded` | `(member: Member) => void` | ❌ | Callback when member is added |
-| `onMemberRemoved` | `(memberId: string) => void` | ❌ | Callback when member is removed |
-| `onInviteSent` | `(invite: Invite) => void` | ❌ | Callback when invite is sent |
+| Prop              | Type                         | Required | Description                               |
+| ----------------- | ---------------------------- | -------- | ----------------------------------------- |
+| `organizationId`  | `string`                     | ✅       | Organization ID to manage                 |
+| `currentUserId`   | `string`                     | ❌       | Current user ID (for permissions)         |
+| `apiBase`         | `string`                     | ❌       | API base URL (defaults to context config) |
+| `showAuditLog`    | `boolean`                    | ❌       | Show audit log tab                        |
+| `slots`           | `TeamManagerSlots`           | ❌       | Custom UI slots                           |
+| `className`       | `string`                     | ❌       | Additional CSS class                      |
+| `onMemberAdded`   | `(member: Member) => void`   | ❌       | Callback when member is added             |
+| `onMemberRemoved` | `(memberId: string) => void` | ❌       | Callback when member is removed           |
+| `onInviteSent`    | `(invite: Invite) => void`   | ❌       | Callback when invite is sent              |
 
 #### Slots
 
@@ -107,14 +103,14 @@ Displays team members with role management.
 
 #### Props
 
-| Prop | Type | Required | Description |
-|------|------|----------|-------------|
-| `members` | `Member[]` | ✅ | Array of members |
-| `roles` | `RoleDefinition[]` | ✅ | Available roles |
-| `currentUserId` | `string` | ❌ | Current user ID |
-| `onUpdateRole` | `(memberId, role) => Promise<void>` | ❌ | Role update handler |
-| `onRemoveMember` | `(memberId) => Promise<void>` | ❌ | Member removal handler |
-| `onResendInvite` | `(inviteId) => Promise<void>` | ❌ | Invite resend handler |
+| Prop             | Type                                | Required | Description            |
+| ---------------- | ----------------------------------- | -------- | ---------------------- |
+| `members`        | `Member[]`                          | ✅       | Array of members       |
+| `roles`          | `RoleDefinition[]`                  | ✅       | Available roles        |
+| `currentUserId`  | `string`                            | ❌       | Current user ID        |
+| `onUpdateRole`   | `(memberId, role) => Promise<void>` | ❌       | Role update handler    |
+| `onRemoveMember` | `(memberId) => Promise<void>`       | ❌       | Member removal handler |
+| `onResendInvite` | `(inviteId) => Promise<void>`       | ❌       | Invite resend handler  |
 
 ### InviteDialog
 
@@ -122,12 +118,12 @@ Modal for inviting new team members.
 
 #### Props
 
-| Prop | Type | Required | Description |
-|------|------|----------|-------------|
-| `isOpen` | `boolean` | ✅ | Dialog open state |
-| `onClose` | `() => void` | ✅ | Close handler |
-| `onInvite` | `(email, role) => Promise<void>` | ✅ | Invite handler |
-| `roles` | `RoleDefinition[]` | ✅ | Available roles |
+| Prop       | Type                             | Required | Description       |
+| ---------- | -------------------------------- | -------- | ----------------- |
+| `isOpen`   | `boolean`                        | ✅       | Dialog open state |
+| `onClose`  | `() => void`                     | ✅       | Close handler     |
+| `onInvite` | `(email, role) => Promise<void>` | ✅       | Invite handler    |
+| `roles`    | `RoleDefinition[]`               | ✅       | Available roles   |
 
 ### RoleSelector
 
@@ -171,12 +167,12 @@ The widget includes:
 
 ### Keyboard Shortcuts
 
-| Key | Action |
-|-----|--------|
-| `Tab` | Navigate between elements |
-| `Enter` | Activate button/link |
-| `Escape` | Close dialog |
-| `Space` | Toggle checkbox/select |
+| Key      | Action                    |
+| -------- | ------------------------- |
+| `Tab`    | Navigate between elements |
+| `Enter`  | Activate button/link      |
+| `Escape` | Close dialog              |
+| `Space`  | Toggle checkbox/select    |
 
 ## Examples
 
@@ -190,9 +186,7 @@ The widget includes:
       <div className="custom-error">
         <h3>Oops!</h3>
         <p>{error.message}</p>
-        <button onClick={() => window.location.reload()}>
-          Try Again
-        </button>
+        <button onClick={() => window.location.reload()}>Try Again</button>
       </div>
     ),
   }}

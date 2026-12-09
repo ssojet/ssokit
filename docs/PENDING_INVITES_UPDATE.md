@@ -9,11 +9,13 @@ Updated the `TeamManager` component to properly display pending invitations base
 ### 1. Updated Data Fetching Logic
 
 **Before:**
+
 - Made separate API calls to `listMembers()` and `listInvites()`
 - Maintained two separate data structures
 
 **After:**
-- Single API call to `listMembers()` 
+
+- Single API call to `listMembers()`
 - Filters users based on their tenant `status` field
 - Separates users into:
   - **Active members**: `status === 'active'` or no status
@@ -85,7 +87,7 @@ The component now expects the following response format from `listMembers()`:
               "role_name": "Owner"
             }
           ],
-          "status": "pending"  // ← Key field for filtering
+          "status": "pending" // ← Key field for filtering
         }
       ],
       "created_at": "2025-11-09T16:57:09.996Z",
@@ -99,13 +101,13 @@ The component now expects the following response format from `listMembers()`:
 
 The component handles the following status values:
 
-| Status | Tab | Description |
-|--------|-----|-------------|
-| `active` | Members | Active team member |
-| `pending` | Pending Invites | Invitation sent, awaiting acceptance |
-| `expired` | Pending Invites | Invitation expired |
-| `revoked` | Pending Invites | Invitation cancelled |
-| `undefined` | Members | Defaults to active (backward compatibility) |
+| Status      | Tab             | Description                                 |
+| ----------- | --------------- | ------------------------------------------- |
+| `active`    | Members         | Active team member                          |
+| `pending`   | Pending Invites | Invitation sent, awaiting acceptance        |
+| `expired`   | Pending Invites | Invitation expired                          |
+| `revoked`   | Pending Invites | Invitation cancelled                        |
+| `undefined` | Members         | Defaults to active (backward compatibility) |
 
 ## Benefits
 
@@ -127,15 +129,17 @@ The existing status badge implementation in `MembersTable.tsx` now works for bot
 If you have custom code that relies on the old `listInvites()` API:
 
 ### Before
+
 ```typescript
 const invites = await client.listInvites(organizationId);
 ```
 
 ### After
+
 ```typescript
 const response = await client.listMembers(organizationId);
-const pendingInvites = response.users.filter(user => {
-  const tenant = user.tenants.find(t => t.tenant_id === organizationId);
+const pendingInvites = response.users.filter((user) => {
+  const tenant = user.tenants.find((t) => t.tenant_id === organizationId);
   return tenant?.status === 'pending';
 });
 ```
@@ -160,6 +164,7 @@ const pendingInvites = response.users.filter(user => {
 ## Backward Compatibility
 
 The changes maintain backward compatibility:
+
 - Users without a `status` field default to "active"
 - Existing `transformUserToMember()` function already handles the status field
 - No breaking changes to component props or API

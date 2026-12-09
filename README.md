@@ -12,18 +12,21 @@ SSOJet SSOKit is an open-source, batteries-included solution for building team m
 ## 🎯 Features
 
 ### 🧑‍🤝‍🧑 Team Management UI
+
 - **Drop-in TeamManager widget** with members, invites, roles, and audit logs
 - **Fully themed** with 4 presets (light, dark, minimal, enterprise) + custom tokens
 - **Headless hooks** for building custom UIs
 - **Type-safe** with full TypeScript support
 
 ### 🔗 Webhook → SCIM Provisioning
+
 - **Signature verification** for secure webhook handling
 - **Automatic SCIM sync** from team events (member added/removed/role changed)
 - **Full SCIM 2.0 client** for Users and Groups
 - **Customizable mapping** strategies
 
 ### ⚙️ Environment-Driven Configuration
+
 - **Zero hardcoded secrets** - everything from env vars
 - **Client-safe** config injection
 - **Helpful error messages** for missing configuration
@@ -32,14 +35,14 @@ SSOJet SSOKit is an open-source, batteries-included solution for building team m
 
 ## 📦 Packages
 
-| Package | Description | Version |
-|---------|-------------|---------|
-| [`@ssojet/ssokit-core`](packages/ssokit-core) | Types, schemas, errors, config | ![npm](https://img.shields.io/npm/v/@ssojet/ssokit-core) |
-| [`@ssojet/ssokit-react`](packages/ssokit-react) | React hooks and providers | ![npm](https://img.shields.io/npm/v/@ssojet/ssokit-react) |
-| [`@ssojet/ssokit-team`](packages/ssokit-team) | TeamManager drop-in widget | ![npm](https://img.shields.io/npm/v/@ssojet/ssokit-team) |
-| [`@ssojet/ssokit-next`](packages/ssokit-next) | Next.js route handlers | ![npm](https://img.shields.io/npm/v/@ssojet/ssokit-next) |
-| [`@ssojet/ssokit-webhooks`](packages/ssokit-webhooks) | Webhook + SCIM provisioning | ![npm](https://img.shields.io/npm/v/@ssojet/ssokit-webhooks) |
-| [`@ssojet/ssokit-css`](packages/ssokit-css) | Theming + Tailwind preset | ![npm](https://img.shields.io/npm/v/@ssojet/ssokit-css) |
+| Package                                               | Description                    | Version                                                      |
+| ----------------------------------------------------- | ------------------------------ | ------------------------------------------------------------ |
+| [`@ssojet/ssokit-core`](packages/ssokit-core)         | Types, schemas, errors, config | ![npm](https://img.shields.io/npm/v/@ssojet/ssokit-core)     |
+| [`@ssojet/ssokit-react`](packages/ssokit-react)       | React hooks and providers      | ![npm](https://img.shields.io/npm/v/@ssojet/ssokit-react)    |
+| [`@ssojet/ssokit-team`](packages/ssokit-team)         | TeamManager drop-in widget     | ![npm](https://img.shields.io/npm/v/@ssojet/ssokit-team)     |
+| [`@ssojet/ssokit-next`](packages/ssokit-next)         | Next.js route handlers         | ![npm](https://img.shields.io/npm/v/@ssojet/ssokit-next)     |
+| [`@ssojet/ssokit-webhooks`](packages/ssokit-webhooks) | Webhook + SCIM provisioning    | ![npm](https://img.shields.io/npm/v/@ssojet/ssokit-webhooks) |
+| [`@ssojet/ssokit-css`](packages/ssokit-css)           | Theming + Tailwind preset      | ![npm](https://img.shields.io/npm/v/@ssojet/ssokit-css)      |
 
 ---
 
@@ -126,7 +129,7 @@ export async function POST(req: NextRequest) {
     // 3. Handle SCIM provisioning
     const scimConfig = readScimServerConfig();
     const scim = createScimClient(scimConfig);
-    
+
     await handleEventToSCIM({
       event,
       scimClient: scim,
@@ -150,7 +153,7 @@ import '@ssojet/ssokit-css';
 
 function TeamPage() {
   const client = new SSOJetClient(accessToken);
-  
+
   return (
     <TeamManager
       organizationId="org_123"
@@ -215,6 +218,7 @@ function TeamPage() {
 ```
 
 **Flow:**
+
 1. **UI → SSOJet Client → SSOJet API**: TeamManager uses SSOJetClient directly to communicate with SSOJet APIs
 2. **SSOJet → Webhook → SCIM**: Team events trigger webhooks, verified and converted to SCIM operations
 
@@ -225,16 +229,19 @@ function TeamPage() {
 SSOKit supports multiple theming approaches:
 
 ### 1. Presets
+
 ```tsx
 import '@ssojet/ssokit-css/presets/dark.css';
 ```
 
 ### 2. Custom Tokens
+
 ```css
 import '@ssojet/ssokit-css/tokens.css';
 ```
 
 ### 3. CSS Variables
+
 ```css
 .sk-root {
   --sk-primary: #2563eb;
@@ -243,6 +250,7 @@ import '@ssojet/ssokit-css/tokens.css';
 ```
 
 ### 4. Tailwind Integration
+
 ```javascript
 // tailwind.config.js
 module.exports = {

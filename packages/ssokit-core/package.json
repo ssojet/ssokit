@@ -2,7 +2,12 @@
   "name": "@ssojet/ssokit-core",
   "version": "0.1.0",
   "description": "Core types, schemas, and utilities for SSOJet AuthKit",
-  "keywords": ["ssojet", "authkit", "core", "types"],
+  "keywords": [
+    "ssojet",
+    "authkit",
+    "core",
+    "types"
+  ],
   "homepage": "https://github.com/ssojet/ssojet-authkit#readme",
   "repository": {
     "type": "git",
@@ -28,13 +33,16 @@
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "files": ["dist", "README.md"],
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --passWithNoTests",
     "clean": "rm -rf dist .turbo"
   },
   "dependencies": {

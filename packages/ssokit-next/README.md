@@ -59,21 +59,21 @@ export const DELETE = handlers.removeMember;
 
 ## Available Handlers
 
-| Handler | Method | Path |
-|---------|--------|------|
-| `getOrganization` | GET | `/orgs/[orgId]` |
-| `updateOrganization` | PATCH | `/orgs/[orgId]` |
-| `listMembers` | GET | `/orgs/[orgId]/members` |
-| `addMember` | POST | `/orgs/[orgId]/members` |
-| `updateMember` | PATCH | `/orgs/[orgId]/members/[memberId]` |
-| `removeMember` | DELETE | `/orgs/[orgId]/members/[memberId]` |
-| `listInvites` | GET | `/orgs/[orgId]/invites` |
-| `createInvite` | POST | `/orgs/[orgId]/invites` |
-| `resendInvite` | POST | `/orgs/[orgId]/invites/[inviteId]/resend` |
-| `revokeInvite` | DELETE | `/orgs/[orgId]/invites/[inviteId]` |
-| `listAuditEvents` | GET | `/orgs/[orgId]/audit` |
-| `listRoles` | GET | `/orgs/[orgId]/roles` |
-| `listUserOrganizations` | GET | `/me/orgs` |
+| Handler                 | Method | Path                                      |
+| ----------------------- | ------ | ----------------------------------------- |
+| `getOrganization`       | GET    | `/orgs/[orgId]`                           |
+| `updateOrganization`    | PATCH  | `/orgs/[orgId]`                           |
+| `listMembers`           | GET    | `/orgs/[orgId]/members`                   |
+| `addMember`             | POST   | `/orgs/[orgId]/members`                   |
+| `updateMember`          | PATCH  | `/orgs/[orgId]/members/[memberId]`        |
+| `removeMember`          | DELETE | `/orgs/[orgId]/members/[memberId]`        |
+| `listInvites`           | GET    | `/orgs/[orgId]/invites`                   |
+| `createInvite`          | POST   | `/orgs/[orgId]/invites`                   |
+| `resendInvite`          | POST   | `/orgs/[orgId]/invites/[inviteId]/resend` |
+| `revokeInvite`          | DELETE | `/orgs/[orgId]/invites/[inviteId]`        |
+| `listAuditEvents`       | GET    | `/orgs/[orgId]/audit`                     |
+| `listRoles`             | GET    | `/orgs/[orgId]/roles`                     |
+| `listUserOrganizations` | GET    | `/me/orgs`                                |
 
 ## Direct Client Usage
 
@@ -98,11 +98,11 @@ Example middleware:
 export async function middleware(request: NextRequest) {
   const session = await getSession(request);
   const orgId = request.nextUrl.pathname.split('/')[4];
-  
+
   if (!session || !userHasAccessToOrg(session.userId, orgId)) {
     return new NextResponse('Unauthorized', { status: 401 });
   }
-  
+
   return NextResponse.next();
 }
 ```

@@ -8,22 +8,25 @@ The TeamManager is now completely self-contained and makes direct calls to SSOJe
 ✅ **No API Routes**: No need for Next.js API proxy routes  
 ✅ **Environment Variables**: Simple configuration  
 ✅ **Direct SSOJet Integration**: Calls SSOJet APIs directly  
-✅ **Reusable Anywhere**: Works in any React app  
+✅ **Reusable Anywhere**: Works in any React app
 
 ## 🚀 **Usage**
 
 ### Step 1: Install the Package
+
 ```bash
 npm install @ssojet/authkit-team @ssojet/authkit-css
 ```
 
 ### Step 2: Set Environment Variables
+
 ```bash
 # Required: SSOJet API Base URL
 NEXT_PUBLIC_SSOJET_BASE=https://api.ssojet.com
 ```
 
 ### Step 3: Use the Component
+
 ```tsx
 import { TeamManager } from '@ssojet/authkit-team';
 import '@ssojet/authkit-team/styles.css';
@@ -74,7 +77,7 @@ The widget now makes direct calls to SSOJet APIs:
 GET    https://api.ssojet.com/api/v1/tenants/{orgId}/users
 POST   https://api.ssojet.com/api/v1/auth/tenants/{orgId}/invitations
 
-// Invitations  
+// Invitations
 GET    https://api.ssojet.com/api/v1/auth/tenants/{orgId}/invitations
 POST   https://api.ssojet.com/api/v1/auth/tenants/{orgId}/invitations/{inviteId}/resend
 DELETE https://api.ssojet.com/api/v1/auth/tenants/{orgId}/invitations/{inviteId}
@@ -99,42 +102,37 @@ Content-Type: application/json
 Works in any React environment:
 
 ### Next.js
+
 ```tsx
 // Get access token from NextAuth session
 const { data: session } = useSession();
 
-<TeamManager 
-  organizationId="org123"
-  accessToken={session?.accessToken}
-/>
+<TeamManager organizationId="org123" accessToken={session?.accessToken} />;
 ```
 
 ### React + Auth0
+
 ```tsx
 // Get access token from Auth0
 const { getAccessTokenSilently } = useAuth0();
 const token = await getAccessTokenSilently();
 
-<TeamManager 
-  organizationId="org123"
-  accessToken={token}
-/>
+<TeamManager organizationId="org123" accessToken={token} />;
 ```
 
 ### React + Custom Auth
+
 ```tsx
 // Get access token from your custom auth
 const token = getTokenFromYourAuthSystem();
 
-<TeamManager 
-  organizationId="org123"
-  accessToken={token}
-/>
+<TeamManager organizationId="org123" accessToken={token} />;
 ```
 
 ## 🔧 **Configuration Options**
 
 ### Environment Variables
+
 ```bash
 # Required
 NEXT_PUBLIC_SSOJET_BASE=https://api.ssojet.com
@@ -144,17 +142,19 @@ NEXT_PUBLIC_DEFAULT_SSOJET_CLIENT_ID=cli_d3vlr9k4
 ```
 
 ### Props Override
+
 ```tsx
 <TeamManager
   organizationId="org123"
   accessToken={token}
-  apiBase="https://custom-api.ssojet.com"  // Override env var
+  apiBase="https://custom-api.ssojet.com" // Override env var
 />
 ```
 
 ## 🎨 **Styling**
 
 Import the CSS styles:
+
 ```tsx
 import '@ssojet/authkit-team/styles.css';
 ```
@@ -174,24 +174,28 @@ Or customize with your own CSS targeting the `.ak-team-manager` classes.
 If you were using the old proxy-based approach:
 
 ### Before (with API routes)
+
 ```tsx
 <TeamManager
   organizationId="org123"
-  apiBase="/api/authkit"  // Next.js API routes
+  apiBase="/api/authkit" // Next.js API routes
 />
 ```
 
 ### After (direct SSOJet calls)
+
 ```tsx
 <TeamManager
   organizationId="org123"
-  accessToken={userAccessToken}  // User's access token
-  apiBase="https://api.ssojet.com"  // Direct SSOJet API
+  accessToken={userAccessToken} // User's access token
+  apiBase="https://api.ssojet.com" // Direct SSOJet API
 />
 ```
 
 ### Delete Old API Routes
+
 You can now delete these files:
+
 - `/api/authkit/orgs/[orgId]/members/route.ts`
 - `/api/authkit/orgs/[orgId]/invites/route.ts`
 - `/api/authkit/orgs/[orgId]/roles/route.ts`
@@ -200,6 +204,7 @@ You can now delete these files:
 ## 🎯 **Perfect for Your Use Case**
 
 This achieves exactly what you wanted:
+
 - ✅ Single component with all SSOJet logic
 - ✅ No duplication or proxy routes
 - ✅ Just import and use anywhere
@@ -207,6 +212,7 @@ This achieves exactly what you wanted:
 - ✅ Direct SSOJet API integration
 
 Anyone can now use the TeamManager widget by just:
+
 1. Setting `NEXT_PUBLIC_SSOJET_BASE=https://api.ssojet.com`
 2. Importing the component
 3. Passing the user's access token

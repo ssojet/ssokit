@@ -37,7 +37,7 @@ export function AuditLogViewer({
 
   const formatEventDescription = (event: AuditEvent): string => {
     const { eventType, actorEmail, metadata } = event;
-    
+
     if (eventType === 'member.added') {
       return `${actorEmail} added ${metadata?.targetEmail || 'a member'}`;
     }
@@ -53,7 +53,7 @@ export function AuditLogViewer({
     if (eventType === 'invite.revoked') {
       return `${actorEmail} revoked invite for ${metadata?.email || 'someone'}`;
     }
-    
+
     return `${actorEmail} performed ${eventType}`;
   };
 
@@ -66,9 +66,7 @@ export function AuditLogViewer({
               {getEventIcon(event.eventType)}
             </div>
             <div className="sk-audit-log__content">
-              <p className="sk-audit-log__description">
-                {formatEventDescription(event)}
-              </p>
+              <p className="sk-audit-log__description">{formatEventDescription(event)}</p>
               <time
                 className="sk-audit-log__time"
                 dateTime={event.createdAt}

@@ -19,10 +19,7 @@ export default defineConfig({
   onSuccess: async () => {
     try {
       mkdirSync(join(__dirname, 'dist'), { recursive: true });
-      copyFileSync(
-        join(__dirname, 'src', 'styles.css'),
-        join(__dirname, 'dist', 'styles.css')
-      );
+      copyFileSync(join(__dirname, 'src', 'styles.css'), join(__dirname, 'dist', 'styles.css'));
     } catch (error) {
       console.error('Error copying CSS:', error);
       throw error;

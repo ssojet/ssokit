@@ -95,108 +95,120 @@ export function MembersTable({
             <th scope="col">Email</th>
             <th scope="col">Role</th>
             <th scope="col">Joined</th>
-          <th scope="col">Invite Date</th>
+            <th scope="col">Invite Date</th>
             <th scope="col" className="sk-table__actions">
               Actions
             </th>
           </tr>
         </thead>
         <tbody>
-          {Array.isArray(members) && members.length > 0 ? members.map((member) => {
-            const isCurrentUser = member.userId === currentUserId;
-            const status = member.status || 'active';
+          {Array.isArray(members) && members.length > 0 ? (
+            members.map((member) => {
+              const isCurrentUser = member.userId === currentUserId;
+              const status = member.status || 'active';
 
-            return (
-              <tr key={member.id}>
-                <td>
-                  <div className="sk-member-cell">
-                    <div className="sk-member-cell__avatar">
-                      {(member.name?.[0] ?? member.email[0] ?? '?').toUpperCase()}
+              return (
+                <tr key={member.id}>
+                  <td>
+                    <div className="sk-member-cell">
+                      <div className="sk-member-cell__avatar">
+                        {(member.name?.[0] ?? member.email[0] ?? '?').toUpperCase()}
+                      </div>
+                      <span className="sk-member-cell__name">
+                        {member.name || 'Unknown'}
+                        {isCurrentUser && <span className="sk-badge sk-badge--primary">You</span>}
+                      </span>
                     </div>
-                    <span className="sk-member-cell__name">
-                      {member.name || 'Unknown'}
-                      {isCurrentUser && (
-                        <span className="sk-badge sk-badge--primary">You</span>
-                      )}
+                  </td>
+                  <td>{member.email}</td>
+                  <td>
+                    {onUpdateRole && !isCurrentUser ? (
+                      <RoleSelector
+                        value={member.role}
+                        roles={roles}
+                        onChange={(role: string) => onUpdateRole(member.id, role)}
+                        disabled={isLoading}
+                      />
+                    ) : (
+                      <span>{member.role}</span>
+                    )}
+                  </td>
+                  <td>
+                    <span className={`sk-status-badge sk-status-badge--${status.toLowerCase()}`}>
+                      {status.charAt(0).toUpperCase() + status.slice(1)}
                     </span>
-                  </div>
-                </td>
-                <td>{member.email}</td>
-                <td>
-                  {onUpdateRole && !isCurrentUser ? (
-                    <RoleSelector
-                      value={member.role}
-                      roles={roles}
-                      onChange={(role: string) => onUpdateRole(member.id, role)}
-                      disabled={isLoading}
-                    />
-                  ) : (
-                    <span>{member.role}</span>
-                  )}
-                </td>
-                <td>
-                  <span className={`sk-status-badge sk-status-badge--${status.toLowerCase()}`}>
-                    {status.charAt(0).toUpperCase() + status.slice(1)}
-                  </span>
-                </td>
-               
-                <td>
-                  <time dateTime={member.joinedAt}>
-                    {new Date(member.joinedAt).toLocaleDateString()}
-                  </time>
-                </td>
-                <td className="sk-table__actions">
-                  {onResendInvite ? (
-                    <button
-                      type="button"
-                      onClick={() => onResendInvite(member.id)}
-                      className="sk-button sk-button--sm sk-button--secondary"
-                      aria-label={`Resend invite to ${member.email}`}
-                      disabled={isLoading || actionLoading[`resend-${member.id}`]}
-                    >
-                      {actionLoading[`resend-${member.id}`] ? (
-                        <>
-                          <span className="sk-spinner sk-spinner--sm" role="status" aria-label="Resending..."></span>
-                          Resending...
-                        </>
-                      ) : (
-                        'Resend'
-                      )}
-                    </button>
-                  ) : null}
-                  {onDeleteInvite ? (
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteClick(member.id, member.name || '', member.email)}
-                      className="sk-button sk-button--sm sk-button--danger"
-                      aria-label={`Delete invite for ${member.email}`}
-                      disabled={isLoading || actionLoading[`delete-${member.id}`]}
-                    >
-                      {actionLoading[`delete-${member.id}`] ? (
-                        <>
-                          <span className="sk-spinner sk-spinner--sm" role="status" aria-label="Deleting..."></span>
-                          Deleting...
-                        </>
-                      ) : (
-                        'Delete'
-                      )}
-                    </button>
-                  ) : null}
-                  {onRemoveMember && !isCurrentUser ? (
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveClick(member.id, member.name || '', member.email)}
-                      className="sk-button sk-button--sm sk-button--danger"
-                      aria-label={`Remove ${member.name || member.email}`}
-                      disabled={isLoading}
-                    >
-                      Remove
-                    </button>
-                  ) : null}
-                </td>
-              </tr>
-            );
-          }) : (
+                  </td>
+
+                  <td>
+                    <time dateTime={member.joinedAt}>
+                      {new Date(member.joinedAt).toLocaleDateString()}
+                    </time>
+                  </td>
+                  <td className="sk-table__actions">
+                    {onResendInvite ? (
+                      <button
+                        type="button"
+                        onClick={() => onResendInvite(member.id)}
+                        className="sk-button sk-button--sm sk-button--secondary"
+                        aria-label={`Resend invite to ${member.email}`}
+                        disabled={isLoading || actionLoading[`resend-${member.id}`]}
+                      >
+                        {actionLoading[`resend-${member.id}`] ? (
+                          <>
+                            <span
+                              className="sk-spinner sk-spinner--sm"
+                              role="status"
+                              aria-label="Resending..."
+                            ></span>
+                            Resending...
+                          </>
+                        ) : (
+                          'Resend'
+                        )}
+                      </button>
+                    ) : null}
+                    {onDeleteInvite ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleDeleteClick(member.id, member.name || '', member.email)
+                        }
+                        className="sk-button sk-button--sm sk-button--danger"
+                        aria-label={`Delete invite for ${member.email}`}
+                        disabled={isLoading || actionLoading[`delete-${member.id}`]}
+                      >
+                        {actionLoading[`delete-${member.id}`] ? (
+                          <>
+                            <span
+                              className="sk-spinner sk-spinner--sm"
+                              role="status"
+                              aria-label="Deleting..."
+                            ></span>
+                            Deleting...
+                          </>
+                        ) : (
+                          'Delete'
+                        )}
+                      </button>
+                    ) : null}
+                    {onRemoveMember && !isCurrentUser ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleRemoveClick(member.id, member.name || '', member.email)
+                        }
+                        className="sk-button sk-button--sm sk-button--danger"
+                        aria-label={`Remove ${member.name || member.email}`}
+                        disabled={isLoading}
+                      >
+                        Remove
+                      </button>
+                    ) : null}
+                  </td>
+                </tr>
+              );
+            })
+          ) : (
             <tr>
               <td colSpan={5} className="sk-table__empty">
                 {emptyMessage || 'No members found'}

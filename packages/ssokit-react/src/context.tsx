@@ -14,14 +14,14 @@ export const AuthKitContext = createContext<AuthKitContextValue | null>(null);
 
 export function useAuthKit(): AuthKitContextValue {
   const context = useContext(AuthKitContext);
-  
+
   if (!context) {
     throw new Error(
       'useAuthKit must be used within an AuthKitProvider. ' +
-      'Wrap your component tree with <AuthKitProvider>.'
+        'Wrap your component tree with <AuthKitProvider>.'
     );
   }
-  
+
   return context;
 }
 
@@ -41,10 +41,11 @@ export function AuthKitProvider({
   fetch: customFetch = globalThis.fetch,
 }: AuthKitProviderProps) {
   // Use explicit defaultTheme prop, or fall back to config.defaultTheme parsed as Theme
-  const theme: Theme | undefined = defaultTheme || 
-    (typeof config?.defaultTheme === 'string' 
-      ? config.defaultTheme as Theme
-      : config?.defaultTheme as Theme | undefined);
+  const theme: Theme | undefined =
+    defaultTheme ||
+    (typeof config?.defaultTheme === 'string'
+      ? (config.defaultTheme as Theme)
+      : (config?.defaultTheme as Theme | undefined));
 
   const value: AuthKitContextValue = {
     baseUrl,

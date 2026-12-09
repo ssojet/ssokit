@@ -54,11 +54,11 @@ await scim.removeMemberFromGroup(groupId, userId);
 ## Webhook → SCIM Handler
 
 ```typescript
-import { 
-  verifySignature, 
-  parseEvent, 
-  createScimClient, 
-  handleEventToSCIM 
+import {
+  verifySignature,
+  parseEvent,
+  createScimClient,
+  handleEventToSCIM,
 } from '@ssojet/authkit-webhooks';
 
 // In your webhook route handler
@@ -92,15 +92,18 @@ await handleEventToSCIM({
 ## Event Types
 
 ### `team.member.added`
+
 - Creates or activates user in SCIM
 - Creates group if it doesn't exist
 - Adds user to group
 
 ### `team.member.removed`
+
 - Removes user from group
 - Optionally deactivates user (configurable)
 
 ### `team.member.role_updated`
+
 - Removes user from old role group
 - Adds user to new role group
 

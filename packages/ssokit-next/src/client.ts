@@ -23,7 +23,7 @@ class SSOJetLogger {
   static requestStart(method: string, url: string, headers?: any, body?: any): string {
     const requestId = this.generateRequestId();
     const timestamp = new Date().toISOString().replace('T', ' ').replace('Z', '');
-    
+
     console.log(
       `\n${this.colors.magenta}╭─────────────────────────────────────────────────────────────────────────────────╮${this.colors.reset}`
     );
@@ -36,31 +36,38 @@ class SSOJetLogger {
     console.log(
       `${this.colors.magenta}│${this.colors.reset} ${this.colors.yellow}🚀${this.colors.reset} ${this.colors.bright}${method}${this.colors.reset} ${url} ${this.colors.magenta}│${this.colors.reset}`
     );
-    
+
     if (headers?.Authorization) {
       console.log(
         `${this.colors.magenta}│${this.colors.reset} ${this.colors.blue}🔑${this.colors.reset} Auth: ${headers.Authorization.substring(0, 20)}... ${this.colors.magenta}│${this.colors.reset}`
       );
     }
-    
+
     if (body) {
-      const bodyPreview = typeof body === 'string' ? body.substring(0, 100) : JSON.stringify(body).substring(0, 100);
+      const bodyPreview =
+        typeof body === 'string' ? body.substring(0, 100) : JSON.stringify(body).substring(0, 100);
       console.log(
         `${this.colors.magenta}│${this.colors.reset} ${this.colors.yellow}📦${this.colors.reset} Body: ${bodyPreview}${body.length > 100 ? '...' : ''} ${this.colors.magenta}│${this.colors.reset}`
       );
     }
-    
+
     this.activeRequests.set(requestId, Date.now());
     return requestId;
   }
 
-  static requestEnd(requestId: string, status: number, statusText: string, data?: any, error?: any): void {
+  static requestEnd(
+    requestId: string,
+    status: number,
+    statusText: string,
+    data?: any,
+    error?: any
+  ): void {
     const startTime = this.activeRequests.get(requestId);
     if (!startTime) return;
-    
+
     const duration = Date.now() - startTime;
     const durationStr = duration < 1000 ? `${duration}ms` : `${(duration / 1000).toFixed(2)}s`;
-    
+
     if (error || status >= 400) {
       console.log(
         `${this.colors.magenta}│${this.colors.reset} ${this.colors.red}✘${this.colors.reset} ${this.colors.red}${status} ${statusText}${this.colors.reset} (${durationStr}) ${this.colors.magenta}│${this.colors.reset}`
@@ -76,20 +83,20 @@ class SSOJetLogger {
         `${this.colors.magenta}│${this.colors.reset} ${this.colors.green}✓${this.colors.reset} ${this.colors.green}${status} ${statusText}${this.colors.reset} (${durationStr}) ${this.colors.magenta}│${this.colors.reset}`
       );
     }
-    
+
     if (data && typeof data === 'object') {
-      const dataInfo = Array.isArray(data) 
+      const dataInfo = Array.isArray(data)
         ? `Array[${data.length}]`
         : `Object{${Object.keys(data).length} keys}`;
       console.log(
         `${this.colors.magenta}│${this.colors.reset} ${this.colors.blue}📥${this.colors.reset} Data: ${dataInfo} ${this.colors.magenta}│${this.colors.reset}`
       );
     }
-    
+
     console.log(
       `${this.colors.magenta}╰─────────────────────────────────────────────────────────────────────────────────╯${this.colors.reset}\n`
     );
-    
+
     this.activeRequests.delete(requestId);
   }
 }
@@ -106,7 +113,7 @@ export class SSOJetClient {
     // For client-side usage, baseUrl can be passed via options or NEXT_PUBLIC env var
     // For server-side usage, it reads from server config
     let serverConfig: ReturnType<typeof readSSOJetServerConfig> | null = null;
-    
+
     if (options?.baseUrl) {
       this.baseUrl = options.baseUrl;
     } else if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_SSOJET_BASE) {
@@ -117,7 +124,7 @@ export class SSOJetClient {
       serverConfig = readSSOJetServerConfig();
       this.baseUrl = serverConfig.baseUrl;
     }
-    
+
     // Set client ID from options or environment variables
     if (options?.clientId) {
       this.clientId = options.clientId;
@@ -131,7 +138,7 @@ export class SSOJetClient {
       // Fallback: direct env var
       this.clientId = process.env.DEFAULT_SSOJET_CLIENT_ID;
     }
-    
+
     this.accessToken = accessToken;
   }
 
@@ -141,9 +148,10 @@ export class SSOJetClient {
     if (this.clientId) {
       url.searchParams.set('client_id', this.clientId);
     }
-    
+
     const finalUrl = url.toString();
-    const isDebugEnabled = process.env.SSOJET_DEBUG === 'true' || process.env.NODE_ENV === 'development';
+    const isDebugEnabled =
+      process.env.SSOJET_DEBUG === 'true' || process.env.NODE_ENV === 'development';
 
     const requestOptions = {
       ...init,
@@ -158,8 +166,8 @@ export class SSOJetClient {
     let requestId = '';
     if (isDebugEnabled) {
       requestId = SSOJetLogger.requestStart(
-        init?.method || 'GET', 
-        finalUrl, 
+        init?.method || 'GET',
+        finalUrl,
         requestOptions.headers,
         init?.body
       );
@@ -170,11 +178,11 @@ export class SSOJetClient {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({ message: response.statusText }));
-        
+
         if (isDebugEnabled) {
           SSOJetLogger.requestEnd(requestId, response.status, response.statusText, null, errorData);
         }
-        
+
         throw new ApiError(
           errorData.message || `API request failed with status ${response.status}`,
           response.status,
@@ -183,7 +191,7 @@ export class SSOJetClient {
       }
 
       const responseData = await response.json();
-      
+
       if (isDebugEnabled) {
         SSOJetLogger.requestEnd(requestId, response.status, response.statusText, responseData);
       }
@@ -193,7 +201,7 @@ export class SSOJetClient {
       if (isDebugEnabled && requestId) {
         SSOJetLogger.requestEnd(requestId, 0, 'Request Failed', null, err);
       }
-      
+
       if (err instanceof ApiError) {
         throw err;
       }
@@ -234,15 +242,15 @@ export class SSOJetClient {
   }
 
   async removeMember(tenantId: string, userId: string) {
-   // console.log('==== Removing member from SSOJetClient', { tenantId, userId });
+    // console.log('==== Removing member from SSOJetClient', { tenantId, userId });
     return this.request(`/api/v1/auth/tenants/${tenantId}/users`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        user_ids: [userId]
-      })
+        user_ids: [userId],
+      }),
     });
   }
 
@@ -259,13 +267,16 @@ export class SSOJetClient {
     });
   }
 
-  async resendInvite(orgId: string, payload: {
-    invitee: { email: string };
-    role_ids: string[];
-    inviter: { email: string };
-    send_invitation_email?: boolean;
-    invitation_id?: string;
-  }) {
+  async resendInvite(
+    orgId: string,
+    payload: {
+      invitee: { email: string };
+      role_ids: string[];
+      inviter: { email: string };
+      send_invitation_email?: boolean;
+      invitation_id?: string;
+    }
+  ) {
     return this.request(`/api/v1/auth/tenants/${orgId}/invitations/resend`, {
       method: 'POST',
       body: JSON.stringify(payload),
@@ -304,8 +315,8 @@ export class SSOJetClient {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        role_ids: roleIds
-      })
+        role_ids: roleIds,
+      }),
     });
   }
 

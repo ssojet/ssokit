@@ -80,7 +80,6 @@ export function TeamManager({
   onInviteSent,
   managerRoles,
 }: TeamManagerProps) {
-
   // Determine allowed manager roles from props, env var, or default
   const allowedManagerRoles = useMemo(() => {
     if (managerRoles && managerRoles.length > 0) {
@@ -88,12 +87,13 @@ export function TeamManager({
     }
 
     // Check environment variable
-    const envRoles = typeof window !== 'undefined'
-      ? process.env.NEXT_PUBLIC_SSOKIT_TEAM_MANAGER_ROLES
-      : process.env.SSOKIT_TEAM_MANAGER_ROLES;
+    const envRoles =
+      typeof window !== 'undefined'
+        ? process.env.NEXT_PUBLIC_SSOKIT_TEAM_MANAGER_ROLES
+        : process.env.SSOKIT_TEAM_MANAGER_ROLES;
 
     if (envRoles) {
-      return envRoles.split(',').map(role => role.trim());
+      return envRoles.split(',').map((role) => role.trim());
     }
 
     // Default to Owner only
@@ -108,7 +108,10 @@ export function TeamManager({
   const [roles, setRoles] = useState<RoleDefinition[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [statusMessage, setStatusMessage] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
   const [actionLoading, setActionLoading] = useState<{ [key: string]: boolean }>({});
 
   // Get current user's role in this organization
@@ -117,16 +120,15 @@ export function TeamManager({
     console.log('members', members);
     console.log('allowedManagerRoles', allowedManagerRoles);
     if (!currentUserId) return null;
-    const currentMember = members.find(m => m.userId === currentUserId || m.id === currentUserId);
+    const currentMember = members.find((m) => m.userId === currentUserId || m.id === currentUserId);
     return currentMember?.role || null;
   }, [currentUserId, members]);
 
   // Check if current user has management permissions
   const canManageTeam = useMemo(() => {
-
-    console.log("== Checking management permissions ==");
-    console.log("Current User Role:", currentUserRole);
-    console.log("Allowed Manager Roles:", allowedManagerRoles);
+    console.log('== Checking management permissions ==');
+    console.log('Current User Role:', currentUserRole);
+    console.log('Allowed Manager Roles:', allowedManagerRoles);
 
     if (!currentUserRole) return false;
     return allowedManagerRoles.includes(currentUserRole);
@@ -203,8 +205,6 @@ export function TeamManager({
         });
       }
 
-
-
       setMembers(allMembers);
       setInvites(pendingInvites);
       setRoles(Array.isArray(roles) ? roles : []);
@@ -225,7 +225,7 @@ export function TeamManager({
     async (memberId: string, roleName: string) => {
       try {
         // Find the role ID from the role name
-        const role = roles.find(r => r.name === roleName);
+        const role = roles.find((r) => r.name === roleName);
         if (!role) {
           throw new Error(`Role "${roleName}" not found`);
         }
@@ -257,7 +257,7 @@ export function TeamManager({
     async (email: string, roleName: string) => {
       try {
         // Find the role ID by role name
-        const selectedRole = roles.find(r => r.name === roleName);
+        const selectedRole = roles.find((r) => r.name === roleName);
         if (!selectedRole) {
           throw new Error(`Role "${roleName}" not found`);
         }
@@ -266,7 +266,7 @@ export function TeamManager({
           invitee: { email },
           role_ids: [selectedRole.id],
           inviter: { email: currentUserEmail || 'system@example.com' },
-          send_invitation_email: true
+          send_invitation_email: true,
         });
         await fetchData();
         setIsInviteDialogOpen(false);
@@ -282,16 +282,16 @@ export function TeamManager({
     async (userId: string) => {
       const loadingKey = `resend-${userId}`;
       try {
-        setActionLoading(prev => ({ ...prev, [loadingKey]: true }));
+        setActionLoading((prev) => ({ ...prev, [loadingKey]: true }));
         setStatusMessage(null);
         // Find the member/invite to get their email and role
-        const member = invites.find(inv => inv.id === userId || inv.userId === userId);
+        const member = invites.find((inv) => inv.id === userId || inv.userId === userId);
         if (!member) {
           throw new Error('Invite not found');
         }
 
         // Find the role ID by role name
-        const selectedRole = roles.find(r => r.name === member.role);
+        const selectedRole = roles.find((r) => r.name === member.role);
         if (!selectedRole) {
           throw new Error(`Role "${member.role}" not found`);
         }
@@ -302,7 +302,7 @@ export function TeamManager({
           role_ids: [selectedRole.id],
           inviter: { email: currentUserEmail || 'system@example.com' },
           send_invitation_email: true,
-          invitation_id: member.id || ''
+          invitation_id: member.id || '',
         });
         await fetchData();
         setStatusMessage({ type: 'success', message: `Invitation resent to ${member.email}` });
@@ -313,7 +313,7 @@ export function TeamManager({
         setTimeout(() => setStatusMessage(null), 5000);
         throw new Error(`Failed to resend invite: ${errorMessage}`);
       } finally {
-        setActionLoading(prev => ({ ...prev, [loadingKey]: false }));
+        setActionLoading((prev) => ({ ...prev, [loadingKey]: false }));
       }
     },
     [client, organizationId, fetchData, invites, roles, currentUserEmail]
@@ -323,16 +323,19 @@ export function TeamManager({
     async (inviteId: string) => {
       const loadingKey = `delete-${inviteId}`;
       try {
-        setActionLoading(prev => ({ ...prev, [loadingKey]: true }));
+        setActionLoading((prev) => ({ ...prev, [loadingKey]: true }));
         setStatusMessage(null);
-        const invite = invites.find(inv => inv.id === inviteId);
+        const invite = invites.find((inv) => inv.id === inviteId);
         if (!invite) {
           throw new Error('Invite not found');
         }
 
         await client.deleteInvite(organizationId, inviteId);
         await fetchData();
-        setStatusMessage({ type: 'success', message: `Invitation to ${invite.email} deleted successfully` });
+        setStatusMessage({
+          type: 'success',
+          message: `Invitation to ${invite.email} deleted successfully`,
+        });
         setTimeout(() => setStatusMessage(null), 5000);
       } catch (err) {
         const errorMessage = getErrorMessage(err);
@@ -340,7 +343,7 @@ export function TeamManager({
         setTimeout(() => setStatusMessage(null), 5000);
         throw new Error(`Failed to delete invite: ${errorMessage}`);
       } finally {
-        setActionLoading(prev => ({ ...prev, [loadingKey]: false }));
+        setActionLoading((prev) => ({ ...prev, [loadingKey]: false }));
       }
     },
     [client, organizationId, fetchData, invites]
@@ -365,7 +368,9 @@ export function TeamManager({
   if (error) {
     return (
       <div className={`sk-team-manager ${className}`} data-error="true">
-        {slots.error ? slots.error(error) : (
+        {slots.error ? (
+          slots.error(error)
+        ) : (
           <div className="sk-team-manager__error" role="alert">
             {error.message}
           </div>
@@ -453,9 +458,7 @@ export function TeamManager({
               onUpdateRole={canManageTeam ? handleUpdateRole : undefined}
               onRemoveMember={canManageTeam ? handleRemoveMember : undefined}
               emptyMessage={
-                typeof slots.emptyMembers === 'string'
-                  ? slots.emptyMembers
-                  : 'No members yet'
+                typeof slots.emptyMembers === 'string' ? slots.emptyMembers : 'No members yet'
               }
             />
           </div>
@@ -475,9 +478,7 @@ export function TeamManager({
               onDeleteInvite={canManageTeam ? handleDeleteInvite : undefined}
               actionLoading={actionLoading}
               emptyMessage={
-                typeof slots.emptyInvites === 'string'
-                  ? slots.emptyInvites
-                  : 'No pending invites'
+                typeof slots.emptyInvites === 'string' ? slots.emptyInvites : 'No pending invites'
               }
             />
           </div>
@@ -490,10 +491,7 @@ export function TeamManager({
             aria-labelledby="audit-tab"
             className="sk-team-manager__panel"
           >
-            <AuditLogViewer
-              events={[]}
-              emptyMessage="No audit events yet"
-            />
+            <AuditLogViewer events={[]} emptyMessage="No audit events yet" />
           </div>
         )}
       </div>

@@ -37,20 +37,18 @@ export default function UserProfile() {
           />
         )}
         <div className="hidden md:block">
-          <div className="text-sm font-medium text-gray-900">
-            {session.user.name}
-          </div>
+          <div className="text-sm font-medium text-gray-900">{session.user.name}</div>
           <div className="text-xs text-gray-500">{session.user.email}</div>
         </div>
       </div>
-      
+
       <div className="relative group">
         <button className="flex items-center space-x-1 text-sm text-gray-700 hover:text-gray-900">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
         </button>
-        
+
         <div className="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
           <Link
             href="/dashboard/profile"

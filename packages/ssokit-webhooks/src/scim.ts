@@ -20,7 +20,7 @@ export class ScimClient {
 
   private async request<T>(path: string, init?: RequestInit): Promise<T> {
     const url = `${this.baseUrl}${path}`;
-    
+
     try {
       const response = await fetch(url, {
         ...init,
@@ -45,10 +45,7 @@ export class ScimClient {
       if (err instanceof ScimError) {
         throw err;
       }
-      throw new ScimError(
-        err instanceof Error ? err.message : 'Unknown SCIM error',
-        500
-      );
+      throw new ScimError(err instanceof Error ? err.message : 'Unknown SCIM error', 500);
     }
   }
 
@@ -68,11 +65,11 @@ export class ScimClient {
   async getUserByEmail(email: string): Promise<ScimUser | null> {
     const filter = `userName eq "${email}"`;
     const response = await this.getUsers(filter);
-    
+
     if (response.totalResults === 0) {
       return null;
     }
-    
+
     return response.Resources[0] as ScimUser;
   }
 
@@ -147,11 +144,11 @@ export class ScimClient {
   async getGroupByDisplayName(displayName: string): Promise<ScimGroup | null> {
     const filter = `displayName eq "${displayName}"`;
     const response = await this.getGroups(filter);
-    
+
     if (response.totalResults === 0) {
       return null;
     }
-    
+
     return response.Resources[0] as ScimGroup;
   }
 

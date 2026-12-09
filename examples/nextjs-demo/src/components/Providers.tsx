@@ -11,9 +11,9 @@ interface ProvidersProps {
 export default function Providers({ children }: ProvidersProps) {
   return (
     <AuthProvider>
-      <AuthKitProvider 
-        config={{ 
-          baseUrl: '/api/authkit'
+      <AuthKitProvider
+        config={{
+          baseUrl: '/api/authkit',
         }}
       >
         {children}

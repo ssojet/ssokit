@@ -1,10 +1,6 @@
 import type { WebhookEvent, MemberRole } from '@ssojet/ssokit-core';
 import type { ScimClient } from './scim.js';
-import {
-  isMemberAddedEvent,
-  isMemberRemovedEvent,
-  isMemberRoleUpdatedEvent,
-} from './parser.js';
+import { isMemberAddedEvent, isMemberRemovedEvent, isMemberRoleUpdatedEvent } from './parser.js';
 
 export type OrgIdScopeStrategy = (organizationId: string, role: MemberRole) => string;
 
@@ -22,7 +18,7 @@ export const defaultScopeStrategy: OrgIdScopeStrategy = (orgId, role) => `${orgI
 
 /**
  * Handle webhook event and perform corresponding SCIM operations
- * 
+ *
  * Strategy:
  * 1. Ensure user exists in SCIM (create if needed)
  * 2. Ensure groups exist for org+role combinations
@@ -64,7 +60,7 @@ async function handleMemberAdded(
 
   // Ensure user exists and is active
   let user = await scimClient.getUserByEmail(email);
-  
+
   if (!user) {
     // Create new user
     user = await scimClient.createUser({
@@ -88,7 +84,7 @@ async function handleMemberAdded(
   // Ensure group exists
   const groupName = scopeStrategy(organizationId, role as MemberRole);
   let group = await scimClient.getGroupByDisplayName(groupName);
-  
+
   if (!group) {
     group = await scimClient.createGroup({
       schemas: ['urn:ietf:params:scim:schemas:core:2.0:Group'],
@@ -133,7 +129,7 @@ async function handleMemberRemoved(
   // Find group
   const groupName = scopeStrategy(organizationId, role as MemberRole);
   const group = await scimClient.getGroupByDisplayName(groupName);
-  
+
   if (group) {
     // Remove user from group
     await scimClient.removeMemberFromGroup(group.id!, user.id!);
@@ -143,7 +139,7 @@ async function handleMemberRemoved(
   // This is a policy decision - you may want to keep the user active
   // Uncomment if you want to deactivate users with no groups:
   // const allGroups = await scimClient.getGroups();
-  // const hasOtherGroups = allGroups.Resources.some(g => 
+  // const hasOtherGroups = allGroups.Resources.some(g =>
   //   (g as any).members?.some((m: any) => m.value === user.id)
   // );
   // if (!hasOtherGroups) {
@@ -187,7 +183,7 @@ async function handleMemberRoleUpdated(
   // Add to new group (create if needed)
   const newGroupName = scopeStrategy(organizationId, newRole as MemberRole);
   let newGroup = await scimClient.getGroupByDisplayName(newGroupName);
-  
+
   if (!newGroup) {
     newGroup = await scimClient.createGroup({
       schemas: ['urn:ietf:params:scim:schemas:core:2.0:Group'],

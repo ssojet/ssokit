@@ -43,7 +43,10 @@ export class ApiError extends AuthKitError {
  * Validation error - schema validation failures
  */
 export class ValidationError extends AuthKitError {
-  constructor(message: string, public readonly issues?: unknown[]) {
+  constructor(
+    message: string,
+    public readonly issues?: unknown[]
+  ) {
     super(message, 'VALIDATION_ERROR', 400);
     this.name = 'ValidationError';
     Object.setPrototypeOf(this, ValidationError.prototype);

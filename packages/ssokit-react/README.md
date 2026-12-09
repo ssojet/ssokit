@@ -24,10 +24,7 @@ import { AuthKitProvider } from '@ssojet/authkit-react';
 
 function App() {
   return (
-    <AuthKitProvider
-      baseUrl="/api/authkit"
-      defaultTheme="dark"
-    >
+    <AuthKitProvider baseUrl="/api/authkit" defaultTheme="dark">
       <YourApp />
     </AuthKitProvider>
   );
@@ -58,41 +55,40 @@ function TeamPage({ organizationId }: { organizationId: string }) {
     invites.list(); // Refresh
   };
 
-  return (
-    <div>
-      {/* Render your UI */}
-    </div>
-  );
+  return <div>{/* Render your UI */}</div>;
 }
 ```
 
 ## Available Hooks
 
 ### `useOrganization(organizationId)`
+
 Get and update organization details.
 
 ### `useMembers(organizationId)`
+
 List, add, update, and remove members.
 
 ### `useInvites(organizationId)`
+
 List, create, resend, and revoke invites.
 
 ### `useAuditLog(organizationId)`
+
 List audit events with pagination.
 
 ### `useRoles(organizationId)`
+
 Get available role definitions.
 
 ### `useUserOrganizations()`
+
 List organizations for the current user.
 
 ## Custom Fetch
 
 ```tsx
-<AuthKitProvider
-  baseUrl="/api/authkit"
-  fetch={customFetch}
->
+<AuthKitProvider baseUrl="/api/authkit" fetch={customFetch}>
   {children}
 </AuthKitProvider>
 ```

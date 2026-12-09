@@ -18,12 +18,12 @@ This guide explains how to use SSOKit packages in external Next.js projects dire
 
 There are several ways to use SSOKit packages from a private repository:
 
-| Method | Best For | Pros | Cons |
-|--------|----------|------|------|
-| Git Dependencies | Production use | Automatic updates, version pinning | Requires Git access |
-| npm link | Local development | Fast iteration | Manual setup, dev only |
-| Git Submodule | Monorepo setup | Full source access | Complex Git workflow |
-| Tarball | Offline/restricted environments | No Git required | Manual distribution |
+| Method           | Best For                        | Pros                               | Cons                   |
+| ---------------- | ------------------------------- | ---------------------------------- | ---------------------- |
+| Git Dependencies | Production use                  | Automatic updates, version pinning | Requires Git access    |
+| npm link         | Local development               | Fast iteration                     | Manual setup, dev only |
+| Git Submodule    | Monorepo setup                  | Full source access                 | Complex Git workflow   |
+| Tarball          | Offline/restricted environments | No Git required                    | Manual distribution    |
 
 ---
 
@@ -64,16 +64,16 @@ For different Git hosting:
   "dependencies": {
     // GitHub (HTTPS)
     "@ssojet/ssokit-core": "git+https://github.com/your-org/ssokit.git#v0.1.0:packages/ssokit-core",
-    
+
     // GitHub (SSH)
     "@ssojet/ssokit-core": "git+ssh://git@github.com/your-org/ssokit.git#v0.1.0:packages/ssokit-core",
-    
+
     // GitLab
     "@ssojet/ssokit-core": "git+https://gitlab.com/your-org/ssokit.git#v0.1.0:packages/ssokit-core",
-    
+
     // Bitbucket
     "@ssojet/ssokit-core": "git+https://bitbucket.org/your-org/ssokit.git#v0.1.0:packages/ssokit-core",
-    
+
     // Private GitLab instance
     "@ssojet/ssokit-core": "git+https://git.yourcompany.com/your-org/ssokit.git#v0.1.0:packages/ssokit-core"
   }
@@ -157,9 +157,9 @@ const path = require('path');
 const ssokitPath = path.join(__dirname, '../lib/ssokit');
 
 console.log('Building SSOKit packages...');
-execSync('npm ci && npm run build', { 
-  cwd: ssokitPath, 
-  stdio: 'inherit' 
+execSync('npm ci && npm run build', {
+  cwd: ssokitPath,
+  stdio: 'inherit',
 });
 
 console.log('SSOKit build complete!');
@@ -243,6 +243,7 @@ my-nextjs-app/
 ### Environment Configuration
 
 `.env.local`:
+
 ```bash
 # SSOJet Configuration
 SSOJET_BASE=https://api.ssojet.com
@@ -265,6 +266,7 @@ NEXT_PUBLIC_SSOKIT_TEAM_MANAGER_ROLES=Owner,Admin
 ### Authentication Setup
 
 `lib/auth.ts`:
+
 ```typescript
 import NextAuth from 'next-auth';
 import { SSOJetProvider } from '@ssojet/ssokit-next';
@@ -295,6 +297,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 ### TeamManager Component
 
 `components/TeamManagement.tsx`:
+
 ```typescript
 'use client';
 
@@ -340,6 +343,7 @@ export function TeamManagement({ organizationId }: TeamManagementProps) {
 ### Page Implementation
 
 `pages/dashboard/team.tsx`:
+
 ```typescript
 import { GetServerSideProps } from 'next';
 import { getServerSession } from 'next-auth';
@@ -385,6 +389,7 @@ export const getServerSideProps: GetServerSideProps = async (context) => {
 ### CSS Import
 
 `pages/_app.tsx`:
+
 ```typescript
 import '@ssojet/ssokit-css';
 import '../styles/globals.css';
@@ -399,6 +404,7 @@ import '../styles/globals.css';
 ### Common Issues
 
 1. **Build Errors**
+
    ```bash
    # Clear cache and reinstall
    rm -rf node_modules package-lock.json
@@ -406,12 +412,14 @@ import '../styles/globals.css';
    ```
 
 2. **Git Authentication**
+
    ```bash
    # Use SSH key or personal access token
    git config --global credential.helper store
    ```
 
 3. **Module Resolution**
+
    ```json
    // tsconfig.json
    {
@@ -461,6 +469,5 @@ import '../styles/globals.css';
 ---
 
 This guide provides multiple approaches to integrate SSOKit into your projects without public publishing, allowing you to maintain full control over your codebase while enabling seamless integration across your organization.
-
 
 export PATH=$PATH:~/.npm-global/bin

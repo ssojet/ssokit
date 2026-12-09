@@ -10,18 +10,12 @@ export const metadata: Metadata = {
   description: 'Demonstration of SSOJet AuthKit integration with Next.js',
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className={inter.className}>
         <Providers>
-          <main className="min-h-screen bg-gray-50">
-            {children}
-          </main>
+          <main className="min-h-screen bg-gray-50">{children}</main>
         </Providers>
       </body>
     </html>

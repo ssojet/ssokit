@@ -5,6 +5,7 @@
 I've successfully created a comprehensive Next.js demo application that showcases SSOJet AuthKit with full OIDC authentication integration and the complete TeamManager widget. Here's what's included:
 
 ### 🔐 Complete OIDC Authentication Flow
+
 - **NextAuth.js Integration**: Full OIDC provider configuration for SSOJet
 - **Secure Session Management**: JWT-based sessions with automatic token refresh
 - **Protected Routes**: Middleware-based protection for dashboard pages
@@ -12,6 +13,7 @@ I've successfully created a comprehensive Next.js demo application that showcase
 - **User Profile Management**: Display user info and organizations
 
 ### 📦 Project Structure
+
 ```
 examples/nextjs-demo/
 ├── src/
@@ -40,7 +42,7 @@ examples/nextjs-demo/
    - Session management with NextAuth.js
    - Organization and user data extraction
 
-2. **TeamManager Widget Integration**  
+2. **TeamManager Widget Integration**
    - Direct usage of `@ssojet/authkit-team` component
    - Organization ID from authenticated session
    - No manual API route implementation needed
@@ -55,11 +57,13 @@ examples/nextjs-demo/
 ## 🚀 Getting Started
 
 ### 1. Navigate to Demo Directory
+
 ```bash
 cd /Users/vijay/Work/Identity/ssojet/authkit/version-0/examples/nextjs-demo
 ```
 
 ### 2. Install Dependencies
+
 ```bash
 pnpm install
 # or
@@ -67,11 +71,13 @@ npm install
 ```
 
 ### 3. Configure Environment
+
 ```bash
 cp .env.example .env.local
 ```
 
 Edit `.env.local` with your SSOJet credentials:
+
 ```bash
 # Required: SSOJet OIDC Configuration
 DEFAULT_SSOJET_AUTHORITY=https://dns-mo.auth.ssojet.com
@@ -80,7 +86,7 @@ DEFAULT_SSOJET_CLIENT_SECRET=sk_d3
 DEFAULT_SSOJET_API_URL=https://api.ssojet.com/api/v1
 DEFAULT_SSOJET_REDIRECT_URI=http://localhost:3000/api/auth/callback
 
-# Required: NextAuth Configuration  
+# Required: NextAuth Configuration
 NEXTAUTH_URL=http://localhost:3000
 NEXTAUTH_SECRET=your-nextauth-secret-key-here
 
@@ -93,15 +99,17 @@ SSOJET_WEBHOOK_SECRET=whsec_your_webhook_secret_here
 ### 4. SSOJet Dashboard Setup
 
 In your SSOJet dashboard:
+
 1. Create or update an OIDC application
 2. Set redirect URI: `http://localhost:3000/api/auth/callback`
 3. Enable the following scopes: `openid profile email organizations`
 4. Note your Client ID and Client Secret
 
 ### 5. Run the Demo
+
 ```bash
 pnpm dev
-# or  
+# or
 npm run dev
 ```
 
@@ -110,10 +118,12 @@ Open [http://localhost:3000](http://localhost:3000) to see the demo.
 ## 🔄 Testing the Authentication Flow
 
 ### 1. Visit Home Page
+
 - Navigate to `http://localhost:3000`
 - You'll see the demo homepage with "Sign In" button
 
 ### 2. Test Authentication
+
 - Click "Sign In" or visit a protected route like `/dashboard`
 - You'll be redirected to the custom sign-in page
 - Click "Sign in with SSOJet"
@@ -121,12 +131,14 @@ Open [http://localhost:3000](http://localhost:3000) to see the demo.
 - You'll be redirected back to the dashboard
 
 ### 3. Explore Protected Features
+
 - **Dashboard**: View your user profile and organization info
 - **Team Management**: Access team features (requires AuthKit setup)
 - **API Testing**: Test SSOJet API connectivity
 - **User Profile**: Access profile dropdown in navigation
 
 ### 4. Test Session Management
+
 - Refresh the page - you should remain logged in
 - Wait for token expiration (or manually expire) to test refresh
 - Sign out using the profile dropdown
@@ -138,7 +150,7 @@ Open [http://localhost:3000](http://localhost:3000) to see the demo.
    - Security considerations and best practices
    - Production deployment guidelines
 
-2. **[Main Implementation Guide](../../docs/implementation-guide.md)**  
+2. **[Main Implementation Guide](../../docs/implementation-guide.md)**
    - Updated with correct API routes
    - Full SSOJet AuthKit integration steps
    - Team management setup
@@ -151,7 +163,7 @@ Open [http://localhost:3000](http://localhost:3000) to see the demo.
 ## 🔧 Next Steps
 
 1. **Install Dependencies**: Run `pnpm install` in the demo directory
-2. **Configure SSOJet**: Set up OIDC application in SSOJet dashboard  
+2. **Configure SSOJet**: Set up OIDC application in SSOJet dashboard
 3. **Environment Setup**: Copy and fill in `.env.local` with your credentials
 4. **Test Authentication**: Start the demo and test the OIDC flow
 5. **Integrate Team Features**: Add team management with proper organization IDs
@@ -167,13 +179,14 @@ Open [http://localhost:3000](http://localhost:3000) to see the demo.
 2. **"Invalid client credentials"**
    - Verify `DEFAULT_SSOJET_CLIENT_ID` and `DEFAULT_SSOJET_CLIENT_SECRET` are correct
 
-3. **"Session not found"**  
+3. **"Session not found"**
    - Make sure `NEXTAUTH_SECRET` is set and consistent
 
 4. **TypeScript Errors**
    - The demo includes proper TypeScript types for NextAuth and SSOJet
 
 ### Debug Mode
+
 ```bash
 NEXTAUTH_DEBUG=1 pnpm dev
 ```
@@ -181,7 +194,7 @@ NEXTAUTH_DEBUG=1 pnpm dev
 ## 🏆 Implementation Highlights
 
 - **Production-Ready**: Includes security best practices and error handling
-- **Type-Safe**: Full TypeScript support with proper type definitions  
+- **Type-Safe**: Full TypeScript support with proper type definitions
 - **Scalable**: Modular architecture that can be extended
 - **Documented**: Comprehensive guides for implementation and deployment
 - **Tested**: Complete authentication flow with session management

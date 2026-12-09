@@ -14,6 +14,7 @@ The AuthKit system now uses a proper client-server architecture where client-sid
 ## Components
 
 ### 1. **AuthKitClient** (Client-side)
+
 - **Location**: `packages/authkit-team/src/api-client.ts`
 - **Purpose**: Client-side API wrapper for React components
 - **Usage**: Makes requests to Next.js API routes, not directly to SSOJet
@@ -24,6 +25,7 @@ await apiClient.getMembers(organizationId);
 ```
 
 ### 2. **Next.js API Routes** (Server-side)
+
 - **Location**: `examples/nextjs-demo/src/app/api/authkit/orgs/[orgId]/`
 - **Purpose**: Authentication middleware and SSOJet API proxy
 - **Features**:
@@ -33,6 +35,7 @@ await apiClient.getMembers(organizationId);
   - Error handling and sanitization
 
 ### 3. **SSOJetClient** (Server-side)
+
 - **Location**: `packages/authkit-next/src/client.ts`
 - **Purpose**: Direct communication with SSOJet APIs
 - **Features**:
@@ -44,6 +47,7 @@ await apiClient.getMembers(organizationId);
 ## API Endpoints
 
 ### Members Management
+
 ```
 GET    /api/authkit/orgs/{orgId}/members
 POST   /api/authkit/orgs/{orgId}/members
@@ -52,6 +56,7 @@ DELETE /api/authkit/orgs/{orgId}/members/{memberId}
 ```
 
 ### Invitations Management
+
 ```
 GET    /api/authkit/orgs/{orgId}/invites
 POST   /api/authkit/orgs/{orgId}/invites
@@ -60,6 +65,7 @@ DELETE /api/authkit/orgs/{orgId}/invites/{inviteId}  # Revoke
 ```
 
 ### Roles & Audit
+
 ```
 GET    /api/authkit/orgs/{orgId}/roles
 GET    /api/authkit/orgs/{orgId}/audit-logs
@@ -77,24 +83,28 @@ GET    /api/authkit/orgs/{orgId}/audit-logs
 ## Benefits
 
 ### 🔐 **Security**
+
 - User access tokens instead of system API keys
 - Session-based authentication
 - Server-side token management
 - No direct external API calls from client
 
 ### 📊 **Logging & Debugging**
+
 - Unique request IDs for correlation
 - Color-coded logs by component
 - Performance timing metrics
 - Error tracking and debugging
 
 ### 🛠️ **Developer Experience**
+
 - Simple client-side API (`apiClient.getMembers()`)
 - Automatic authentication handling
 - TypeScript support throughout
 - Comprehensive error messages
 
 ### 🚀 **Performance**
+
 - Efficient token refresh handling
 - Request caching and optimization
 - Background logging (production-ready)
@@ -102,6 +112,7 @@ GET    /api/authkit/orgs/{orgId}/audit-logs
 ## Usage Examples
 
 ### In React Components
+
 ```typescript
 import { AuthKitClient } from '@ssojet/authkit-team';
 
@@ -111,13 +122,14 @@ const apiClient = new AuthKitClient('/api/authkit');
 const members = await apiClient.getMembers(organizationId);
 
 // Add member
-await apiClient.createInvite(organizationId, { 
-  email: 'user@example.com', 
-  role: 'member' 
+await apiClient.createInvite(organizationId, {
+  email: 'user@example.com',
+  role: 'member',
 });
 ```
 
 ### In TeamManager
+
 ```typescript
 <TeamManager
   organizationId="org123"
@@ -130,6 +142,7 @@ await apiClient.createInvite(organizationId, {
 ## Configuration
 
 ### Environment Variables
+
 ```bash
 # Authentication (Required)
 DEFAULT_SSOJET_AUTHORITY=https://your-domain.auth.ssojet.com
@@ -146,6 +159,7 @@ NODE_ENV=development
 ```
 
 ### Next.js Integration
+
 ```typescript
 // app/api/authkit/orgs/[orgId]/members/route.ts
 export async function GET(request: NextRequest, { params }) {

@@ -48,22 +48,22 @@ importers:
   examples/nextjs-demo:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-core
       '@ssojet/ssokit-css':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-css
       '@ssojet/ssokit-next':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-next
       '@ssojet/ssokit-react':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-react
       '@ssojet/ssokit-team':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-team
       '@ssojet/ssokit-webhooks':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-webhooks
       clsx:
         specifier: ^2.0.0
@@ -75,8 +75,8 @@ importers:
         specifier: ^14.0.0
         version: 14.2.33(@playwright/test@1.56.1)(react-dom@18.3.1)(react@18.3.1)
       next-auth:
-        specifier: ^4.24.0
-        version: 4.24.13(next@14.2.33)(react-dom@18.3.1)(react@18.3.1)
+        specifier: ^4.24.15
+        version: 4.24.15(next@14.2.33)(react-dom@18.3.1)(react@18.3.1)
       openid-client:
         specifier: ^5.6.1
         version: 5.7.1
@@ -149,7 +149,7 @@ importers:
   packages/ssokit-next:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-core
     devDependencies:
       '@types/node':
@@ -168,10 +168,10 @@ importers:
   packages/ssokit-react:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-core
       '@ssojet/ssokit-css':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-css
     devDependencies:
       '@types/node':
@@ -196,16 +196,16 @@ importers:
   packages/ssokit-team:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-core
       '@ssojet/ssokit-css':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-css
       '@ssojet/ssokit-next':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-next
       '@ssojet/ssokit-react':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-react
     devDependencies:
       '@types/react':
@@ -230,7 +230,7 @@ importers:
   packages/ssokit-webhooks:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-core
     devDependencies:
       '@types/node':
@@ -253,8 +253,8 @@ packages:
     engines: {node: '>=10'}
     dev: false
 
-  /@babel/runtime@7.28.4:
-    resolution: {integrity: sha512-Q/N6JNWvIvPnLDvjlE1OUBLPQHH6l3CltCEsHIujp45zQUSSh8K+gHnaEX45yAT1nyngnINhvWtzN+Nb9D8RAQ==}
+  /@babel/runtime@7.29.17:
+    resolution: {integrity: sha512-CvlZdpED5dsu21yK0DfpXksJWt1zeW09lY49hp7P9cA5Qedx/QkwEs1PfluSJjijH9i94oT9LmtgGWlPY8ISzw==}
     engines: {node: '>=6.9.0'}
 
   /@changesets/apply-release-plan@7.0.13:
@@ -438,28 +438,28 @@ packages:
       prettier: 2.8.8
     dev: true
 
-  /@emnapi/core@1.6.0:
-    resolution: {integrity: sha512-zq/ay+9fNIJJtJiZxdTnXS20PllcYMX3OE23ESc4HK/bdYu3cOWYVhsOhVnXALfU/uqJIxn5NBPd9z4v+SfoSg==}
+  /@emnapi/core@1.11.3:
+    resolution: {integrity: sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==}
     requiresBuild: true
     dependencies:
-      '@emnapi/wasi-threads': 1.1.0
-      tslib: 2.8.1
+      '@emnapi/wasi-threads': 1.2.3
+      tslib: 2.9.1
     dev: true
     optional: true
 
-  /@emnapi/runtime@1.6.0:
-    resolution: {integrity: sha512-obtUmAHTMjll499P+D9A3axeJFlhdjOWdKUNs/U6QIGT7V5RjcUW1xToAzjvmgTSQhDbYn/NwfTRoJcQ2rNBxA==}
+  /@emnapi/runtime@1.11.3:
+    resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
     requiresBuild: true
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
     dev: true
     optional: true
 
-  /@emnapi/wasi-threads@1.1.0:
-    resolution: {integrity: sha512-WI0DdZ8xFSbgMjR1sFsKABJ/C5OnRrjT06JXbZKexJGrDuPTzZdDYfFlsgcCXCyf+suG5QU2e/y1Wo2V/OapLQ==}
+  /@emnapi/wasi-threads@1.2.3:
+    resolution: {integrity: sha512-ELEBe8PsLvvJ6QMr0zLt8ffvOHW/dc1m3CEzNMg7aJUv3bMaoDtw2TXyDAwkYBuroxxuHEwhRTLJSe5sya547g==}
     requiresBuild: true
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
     dev: true
     optional: true
 
@@ -1017,7 +1017,7 @@ packages:
   /@manypkg/find-root@1.1.0:
     resolution: {integrity: sha512-mki5uBvhHzO8kYYix/WRy2WX8S3B5wdVSc9D6KcU5lQNglP2yt58/VfLuAK49glRXChosY8ap2oJ1qgma3GUVA==}
     dependencies:
-      '@babel/runtime': 7.28.4
+      '@babel/runtime': 7.29.17
       '@types/node': 12.20.55
       find-up: 4.1.0
       fs-extra: 8.1.0
@@ -1026,7 +1026,7 @@ packages:
   /@manypkg/get-packages@1.1.3:
     resolution: {integrity: sha512-fo+QhuU3qE/2TQMQmbVMqaQ6EWbMhi4ABWP+O4AM1NqPBuy0OrApV5LO6BrrgnhtAHS2NH6RrVk9OL181tTi8A==}
     dependencies:
-      '@babel/runtime': 7.28.4
+      '@babel/runtime': 7.29.17
       '@changesets/types': 4.1.0
       '@manypkg/find-root': 1.1.0
       fs-extra: 8.1.0
@@ -1038,9 +1038,9 @@ packages:
     resolution: {integrity: sha512-ZVWUcfwY4E/yPitQJl481FjFo3K22D6qF0DuFH6Y/nbnE11GY5uguDxZMGXPQ8WQ0128MXQD7TnfHyK4oWoIJQ==}
     requiresBuild: true
     dependencies:
-      '@emnapi/core': 1.6.0
-      '@emnapi/runtime': 1.6.0
-      '@tybys/wasm-util': 0.10.1
+      '@emnapi/core': 1.11.3
+      '@emnapi/runtime': 1.11.3
+      '@tybys/wasm-util': 0.10.5
     dev: true
     optional: true
 
@@ -1362,11 +1362,11 @@ packages:
       '@swc/counter': 0.1.3
       tslib: 2.8.1
 
-  /@tybys/wasm-util@0.10.1:
-    resolution: {integrity: sha512-9tTaPJLSiejZKx+Bmog4uSubteqTvFrVrURwkmHixBo0G4seD0zUxp98E1DzUBJxLQ3NPwXrGKDiVjwx/DpPsg==}
+  /@tybys/wasm-util@0.10.5:
+    resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
     requiresBuild: true
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
     dev: true
     optional: true
 
@@ -3771,8 +3771,8 @@ packages:
     resolution: {integrity: sha512-OWND8ei3VtNC9h7V60qff3SVobHr996CTwgxubgyQYEpg290h9J0buyECNNJexkFm5sOajh5G116RYA1c8ZMSw==}
     dev: true
 
-  /next-auth@4.24.13(next@14.2.33)(react-dom@18.3.1)(react@18.3.1):
-    resolution: {integrity: sha512-sgObCfcfL7BzIK76SS5TnQtc3yo2Oifp/yIpfv6fMfeBOiBJkDWF3A2y9+yqnmJ4JKc2C+nMjSjmgDeTwgN1rQ==}
+  /next-auth@4.24.15(next@14.2.33)(react-dom@18.3.1)(react@18.3.1):
+    resolution: {integrity: sha512-NnjYtjrSOAx/TIVFGTX4IfI/9yHnNpi4B7FuLUwuV20v2Zxgr2OGP/YN0ynJuI7y8QOnTBPitfOdEXZrVvhIuA==}
     peerDependencies:
       '@auth/core': 0.34.3
       next: ^12.2.5 || ^13 || ^14 || ^15 || ^16
@@ -3785,18 +3785,18 @@ packages:
       nodemailer:
         optional: true
     dependencies:
-      '@babel/runtime': 7.28.4
+      '@babel/runtime': 7.29.17
       '@panva/hkdf': 1.2.1
       cookie: 0.7.2
       jose: 4.15.9
       next: 14.2.33(@playwright/test@1.56.1)(react-dom@18.3.1)(react@18.3.1)
       oauth: 0.9.15
       openid-client: 5.7.1
-      preact: 10.27.2
-      preact-render-to-string: 5.2.6(preact@10.27.2)
+      preact: 10.29.8(preact-render-to-string@5.2.6)
+      preact-render-to-string: 5.2.6(preact@10.29.8)
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
-      uuid: 8.3.2
+      uuid: 11.1.1
     dev: false
 
   /next@14.2.33(@playwright/test@1.56.1)(react-dom@18.3.1)(react@18.3.1):
@@ -4241,17 +4241,24 @@ packages:
       picocolors: 1.1.1
       source-map-js: 1.2.1
 
-  /preact-render-to-string@5.2.6(preact@10.27.2):
+  /preact-render-to-string@5.2.6(preact@10.29.8):
     resolution: {integrity: sha512-JyhErpYOvBV1hEPwIxc/fHWXPfnEGdRKxc8gFdAZ7XV4tlzyzG847XAyEZqoDnynP88akM4eaHcSOzNcLWFguw==}
     peerDependencies:
       preact: '>=10'
     dependencies:
-      preact: 10.27.2
+      preact: 10.29.8(preact-render-to-string@5.2.6)
       pretty-format: 3.8.0
     dev: false
 
-  /preact@10.27.2:
-    resolution: {integrity: sha512-5SYSgFKSyhCbk6SrXyMpqjb5+MQBgfvEKE/OC+PujcY34sOpqtr+0AZQtPYx5IA6VxynQ7rUPCtKzyovpj9Bpg==}
+  /preact@10.29.8(preact-render-to-string@5.2.6):
+    resolution: {integrity: sha512-ej2aVZ+vZ8WO7tvlQWRM9N63A0KzF9q4mWJfDUHgYaIofWY9hu74QdnQrjoPMmZi2/nZ5gN0bJCQF49xQqx09Q==}
+    peerDependencies:
+      preact-render-to-string: '>=5'
+    peerDependenciesMeta:
+      preact-render-to-string:
+        optional: true
+    dependencies:
+      preact-render-to-string: 5.2.6(preact@10.29.8)
     dev: false
 
   /prelude-ls@1.2.1:
@@ -4926,6 +4933,12 @@ packages:
   /tslib@2.8.1:
     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
 
+  /tslib@2.9.1:
+    resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
+    requiresBuild: true
+    dev: true
+    optional: true
+
   /tsup@8.5.0(typescript@5.9.3):
     resolution: {integrity: sha512-VmBp77lWNQq6PfuMqCHD3xWl22vEoWsKajkF8t+yMBawlUS8JzEI+vOVMeuNZIuMML8qXRizFKi9oD5glKQVcQ==}
     engines: {node: '>=18'}
@@ -5169,8 +5182,8 @@ packages:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
     dev: false
 
-  /uuid@8.3.2:
-    resolution: {integrity: sha512-+NYs2QeMWy+GWFOEm9xnn6HCDp0l7QBD7ml8zLUmJ+93Q5NF0NocErnwkTkXVFNiX3/fpC6afS8Dhb/gz7R7eg==}
+  /uuid@11.1.1:
+    resolution: {integrity: sha512-vIYxrBCC/N/K+Js3qSN88go7kIfNPssr/hHCesKCQNAjmgvYS2oqr69kIufEG+O4+PfezOH4EbIeHCfFov8ZgQ==}
     hasBin: true
     dev: false
 

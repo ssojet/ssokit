@@ -48,22 +48,22 @@ importers:
   examples/nextjs-demo:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-core
       '@ssojet/ssokit-css':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-css
       '@ssojet/ssokit-next':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-next
       '@ssojet/ssokit-react':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-react
       '@ssojet/ssokit-team':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-team
       '@ssojet/ssokit-webhooks':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-webhooks
       clsx:
         specifier: ^2.0.0
@@ -149,7 +149,7 @@ importers:
   packages/ssokit-next:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-core
     devDependencies:
       '@types/node':
@@ -168,10 +168,10 @@ importers:
   packages/ssokit-react:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-core
       '@ssojet/ssokit-css':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-css
     devDependencies:
       '@types/node':
@@ -196,16 +196,16 @@ importers:
   packages/ssokit-team:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-core
       '@ssojet/ssokit-css':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-css
       '@ssojet/ssokit-next':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-next
       '@ssojet/ssokit-react':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-react
     devDependencies:
       '@types/react':
@@ -230,7 +230,7 @@ importers:
   packages/ssokit-webhooks:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-core
     devDependencies:
       '@types/node':

@@ -48,22 +48,22 @@ importers:
   examples/nextjs-demo:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-core
       '@ssojet/ssokit-css':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-css
       '@ssojet/ssokit-next':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-next
       '@ssojet/ssokit-react':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-react
       '@ssojet/ssokit-team':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-team
       '@ssojet/ssokit-webhooks':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../../packages/ssokit-webhooks
       clsx:
         specifier: ^2.0.0
@@ -78,8 +78,8 @@ importers:
         specifier: ^4.24.0
         version: 4.24.13(next@14.2.33)(react-dom@18.3.1)(react@18.3.1)
       openid-client:
-        specifier: ^5.6.1
-        version: 5.7.1
+        specifier: ^6.9.1
+        version: 6.9.1
       react:
         specifier: ^18.2.0
         version: 18.3.1
@@ -149,7 +149,7 @@ importers:
   packages/ssokit-next:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-core
     devDependencies:
       '@types/node':
@@ -168,10 +168,10 @@ importers:
   packages/ssokit-react:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-core
       '@ssojet/ssokit-css':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-css
     devDependencies:
       '@types/node':
@@ -196,16 +196,16 @@ importers:
   packages/ssokit-team:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-core
       '@ssojet/ssokit-css':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-css
       '@ssojet/ssokit-next':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-next
       '@ssojet/ssokit-react':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-react
     devDependencies:
       '@types/react':
@@ -230,7 +230,7 @@ importers:
   packages/ssokit-webhooks:
     dependencies:
       '@ssojet/ssokit-core':
-        specifier: workspace:*
+        specifier: 0.1.0
         version: link:../ssokit-core
     devDependencies:
       '@types/node':
@@ -438,28 +438,28 @@ packages:
       prettier: 2.8.8
     dev: true
 
-  /@emnapi/core@1.6.0:
-    resolution: {integrity: sha512-zq/ay+9fNIJJtJiZxdTnXS20PllcYMX3OE23ESc4HK/bdYu3cOWYVhsOhVnXALfU/uqJIxn5NBPd9z4v+SfoSg==}
+  /@emnapi/core@1.11.3:
+    resolution: {integrity: sha512-zLpS5asjEb7lq8jYLq37N6XKaE41DIexlY1rF/z4/tIl3wo13Sqm28fRyfIsKZD+NZ8mM5RoKkpW/rBcuoSZSg==}
     requiresBuild: true
     dependencies:
-      '@emnapi/wasi-threads': 1.1.0
-      tslib: 2.8.1
+      '@emnapi/wasi-threads': 1.2.3
+      tslib: 2.9.1
     dev: true
     optional: true
 
-  /@emnapi/runtime@1.6.0:
-    resolution: {integrity: sha512-obtUmAHTMjll499P+D9A3axeJFlhdjOWdKUNs/U6QIGT7V5RjcUW1xToAzjvmgTSQhDbYn/NwfTRoJcQ2rNBxA==}
+  /@emnapi/runtime@1.11.3:
+    resolution: {integrity: sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==}
     requiresBuild: true
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
     dev: true
     optional: true
 
-  /@emnapi/wasi-threads@1.1.0:
-    resolution: {integrity: sha512-WI0DdZ8xFSbgMjR1sFsKABJ/C5OnRrjT06JXbZKexJGrDuPTzZdDYfFlsgcCXCyf+suG5QU2e/y1Wo2V/OapLQ==}
+  /@emnapi/wasi-threads@1.2.3:
+    resolution: {integrity: sha512-ELEBe8PsLvvJ6QMr0zLt8ffvOHW/dc1m3CEzNMg7aJUv3bMaoDtw2TXyDAwkYBuroxxuHEwhRTLJSe5sya547g==}
     requiresBuild: true
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
     dev: true
     optional: true
 
@@ -1038,9 +1038,9 @@ packages:
     resolution: {integrity: sha512-ZVWUcfwY4E/yPitQJl481FjFo3K22D6qF0DuFH6Y/nbnE11GY5uguDxZMGXPQ8WQ0128MXQD7TnfHyK4oWoIJQ==}
     requiresBuild: true
     dependencies:
-      '@emnapi/core': 1.6.0
-      '@emnapi/runtime': 1.6.0
-      '@tybys/wasm-util': 0.10.1
+      '@emnapi/core': 1.11.3
+      '@emnapi/runtime': 1.11.3
+      '@tybys/wasm-util': 0.10.5
     dev: true
     optional: true
 
@@ -1362,11 +1362,11 @@ packages:
       '@swc/counter': 0.1.3
       tslib: 2.8.1
 
-  /@tybys/wasm-util@0.10.1:
-    resolution: {integrity: sha512-9tTaPJLSiejZKx+Bmog4uSubteqTvFrVrURwkmHixBo0G4seD0zUxp98E1DzUBJxLQ3NPwXrGKDiVjwx/DpPsg==}
+  /@tybys/wasm-util@0.10.5:
+    resolution: {integrity: sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==}
     requiresBuild: true
     dependencies:
-      tslib: 2.8.1
+      tslib: 2.9.1
     dev: true
     optional: true
 
@@ -3525,6 +3525,10 @@ packages:
     resolution: {integrity: sha512-s+3Al/p9g32Iq+oqXxkW//7jk2Vig6FF1CFqzVXoTUXt2qz89YWbL+OwS17NFYEvxC35n0FKeGO2LGYSxeM2Gg==}
     dev: false
 
+  /jose@6.3.1:
+    resolution: {integrity: sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg==}
+    dev: false
+
   /joycon@3.1.1:
     resolution: {integrity: sha512-34wB/Y7MW7bzjKRjUKTa46I2Z7eV62Rkhva+KkopW7Qvv/OSWBqvkSY7vusOPrNuZcUG3tApvdVgNB8POj3SPw==}
     engines: {node: '>=10'}
@@ -3862,6 +3866,10 @@ packages:
       path-key: 4.0.0
     dev: true
 
+  /oauth4webapi@3.8.9:
+    resolution: {integrity: sha512-gyn4jpaxyYFm1epl3mwqc1sFShLjT9eq/63JW+Nvk286Lz6FC72pVv/SyhJHxo+sQiHEcjIHs4TtFKX/+Md07A==}
+    dev: false
+
   /oauth@0.9.15:
     resolution: {integrity: sha512-a5ERWK1kh38ExDEfoO6qUHJb32rd7aYmPHuyCu3Fta/cnICvYmgd2uhuKXvPD+PXB+gCEYYEaQdIRAjCOwAKNA==}
     dev: false
@@ -3966,6 +3974,13 @@ packages:
       lru-cache: 6.0.0
       object-hash: 2.2.0
       oidc-token-hash: 5.1.1
+    dev: false
+
+  /openid-client@6.9.1:
+    resolution: {integrity: sha512-wysSRjtNRRpu1S/HCVaQ7LRPSNc42lhS1szB1SihVTcA2kAarpzKyvAd+sjFX41ky7iDblGerORC8ASwpt3zqA==}
+    dependencies:
+      jose: 6.3.1
+      oauth4webapi: 3.8.9
     dev: false
 
   /optionator@0.9.4:
@@ -4925,6 +4940,12 @@ packages:
 
   /tslib@2.8.1:
     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
+
+  /tslib@2.9.1:
+    resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
+    requiresBuild: true
+    dev: true
+    optional: true
 
   /tsup@8.5.0(typescript@5.9.3):
     resolution: {integrity: sha512-VmBp77lWNQq6PfuMqCHD3xWl22vEoWsKajkF8t+yMBawlUS8JzEI+vOVMeuNZIuMML8qXRizFKi9oD5glKQVcQ==}

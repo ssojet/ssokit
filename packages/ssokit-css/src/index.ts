@@ -79,8 +79,13 @@ export function applyThemeVars(element: HTMLElement, tokens: ThemeTokens): void 
  */
 export function applyThemePreset(element: HTMLElement, preset: ThemePreset): void {
   // Remove existing theme classes
-  element.classList.remove('ak-theme-light', 'ak-theme-dark', 'ak-theme-minimal', 'ak-theme-enterprise');
-  
+  element.classList.remove(
+    'ak-theme-light',
+    'ak-theme-dark',
+    'ak-theme-minimal',
+    'ak-theme-enterprise'
+  );
+
   // Add new theme class
   element.classList.add(`ak-theme-${preset}`);
 }
@@ -101,13 +106,13 @@ export function applyTheme(element: HTMLElement, theme: Theme): void {
  */
 export function getDefaultTheme(): Theme {
   if (typeof window === 'undefined') return 'light';
-  
+
   const themeEnv = (window as any).__AUTHKIT_THEME__;
   if (!themeEnv) return 'light';
-  
+
   if (typeof themeEnv === 'string') {
     return themeEnv as ThemePreset;
   }
-  
+
   return themeEnv as ThemeTokens;
 }

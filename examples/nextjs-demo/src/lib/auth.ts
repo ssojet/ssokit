@@ -87,10 +87,10 @@ export const authOptions: NextAuthOptions = {
       checks: ['pkce', 'state'],
       profile(profile: SSOJetProfile) {
         // Map tenants to organizations format for consistency
-        const organizations = (profile.tenants || []).map(tenant => ({
+        const organizations = (profile.tenants || []).map((tenant) => ({
           id: tenant.id,
           name: tenant.name,
-          roles: tenant.roles.map(role => role.name),
+          roles: tenant.roles.map((role) => role.name),
           status: tenant.status,
         }));
 
@@ -112,10 +112,10 @@ export const authOptions: NextAuthOptions = {
         console.log('[AUTH] Initial sign in - setting up tokens');
         const ssojetProfile = profile as SSOJetProfile;
         // Map tenants to organizations format
-        const organizations = (ssojetProfile.tenants || []).map(tenant => ({
+        const organizations = (ssojetProfile.tenants || []).map((tenant) => ({
           id: tenant.id,
           name: tenant.name,
-          roles: tenant.roles.map(role => role.name),
+          roles: tenant.roles.map((role) => role.name),
           status: tenant.status,
         }));
 
@@ -136,13 +136,13 @@ export const authOptions: NextAuthOptions = {
       const now = Date.now();
       const expiresAt = token.accessTokenExpires as number;
       const timeUntilExpiry = expiresAt - now;
-      
+
       console.log('[AUTH] Token check:', {
         now: new Date(now).toISOString(),
         expiresAt: new Date(expiresAt).toISOString(),
         timeUntilExpiry: `${Math.round(timeUntilExpiry / 1000)}s`,
         isExpired: now >= expiresAt,
-        hasRefreshToken: !!token.refreshToken
+        hasRefreshToken: !!token.refreshToken,
       });
 
       // Return previous token if the access token has not expired yet
@@ -167,13 +167,13 @@ export const authOptions: NextAuthOptions = {
         session.user.organizations = token.organizations || [];
         session.user.tenantId = token.tenantId;
         session.user.id = token.sub || '';
-        
+
         // Log session state for debugging
         console.log('[AUTH] Session callback:', {
           hasAccessToken: !!session.accessToken,
           error: session.error,
           userId: session.user.id,
-          organizations: session.user.organizations?.length || 0
+          organizations: session.user.organizations?.length || 0,
         });
       }
       return session;
@@ -195,23 +195,23 @@ let oidcConfig: any = null;
 
 async function getOIDCConfig() {
   if (oidcConfig) return oidcConfig;
-  
+
   try {
     const wellKnownUrl = `${process.env.DEFAULT_SSOJET_AUTHORITY}/.well-known/openid-configuration`;
     console.log('[AUTH] Fetching OIDC configuration from:', wellKnownUrl);
-    
+
     const response = await fetch(wellKnownUrl);
     if (!response.ok) {
       throw new Error(`Failed to fetch OIDC config: ${response.status} ${response.statusText}`);
     }
-    
+
     oidcConfig = await response.json();
     console.log('[AUTH] OIDC configuration loaded:', {
       issuer: oidcConfig.issuer,
       tokenEndpoint: oidcConfig.token_endpoint,
-      authEndpoint: oidcConfig.authorization_endpoint
+      authEndpoint: oidcConfig.authorization_endpoint,
     });
-    
+
     return oidcConfig;
   } catch (error) {
     console.error('[AUTH] Failed to fetch OIDC configuration:', error);
@@ -222,7 +222,7 @@ async function getOIDCConfig() {
 async function refreshAccessToken(token: JWT) {
   try {
     let tokenEndpoint;
-    
+
     try {
       // Get the correct token endpoint from OIDC discovery
       const oidcConfig = await getOIDCConfig();
@@ -232,7 +232,7 @@ async function refreshAccessToken(token: JWT) {
       // Fallback to common token endpoint paths
       tokenEndpoint = `${process.env.DEFAULT_SSOJET_AUTHORITY}/token`;
     }
-    
+
     if (!token.refreshToken) {
       throw new Error('No refresh token available');
     }
@@ -241,9 +241,11 @@ async function refreshAccessToken(token: JWT) {
       tokenEndpoint,
       hasRefreshToken: !!token.refreshToken,
       refreshTokenLength: token.refreshToken.length,
-      tokenExpiry: token.accessTokenExpires ? new Date(token.accessTokenExpires).toISOString() : 'unknown'
+      tokenExpiry: token.accessTokenExpires
+        ? new Date(token.accessTokenExpires).toISOString()
+        : 'unknown',
     });
-    
+
     const requestBody = new URLSearchParams({
       client_id: process.env.DEFAULT_SSOJET_CLIENT_ID!,
       client_secret: process.env.DEFAULT_SSOJET_CLIENT_SECRET!,
@@ -251,8 +253,11 @@ async function refreshAccessToken(token: JWT) {
       refresh_token: token.refreshToken as string,
     });
 
-    console.log('[AUTH] Refresh request body:', requestBody.toString().replace(/client_secret=[^&]+/, 'client_secret=***'));
-    
+    console.log(
+      '[AUTH] Refresh request body:',
+      requestBody.toString().replace(/client_secret=[^&]+/, 'client_secret=***')
+    );
+
     const response = await fetch(tokenEndpoint, {
       headers: {
         'Content-Type': 'application/x-www-form-urlencoded',
@@ -265,7 +270,7 @@ async function refreshAccessToken(token: JWT) {
       status: response.status,
       statusText: response.statusText,
       contentType: response.headers.get('content-type'),
-      ok: response.ok
+      ok: response.ok,
     });
 
     // Get response text first to handle non-JSON responses
@@ -278,12 +283,14 @@ async function refreshAccessToken(token: JWT) {
     } catch (parseError) {
       console.error('[AUTH] Failed to parse token refresh response as JSON:', parseError);
       console.error('[AUTH] Response content-type:', response.headers.get('content-type'));
-      
+
       // If it's an HTML response, it's likely an error page
       if (responseText.trim().startsWith('<')) {
-        throw new Error(`Token refresh endpoint returned HTML (likely an error page). Status: ${response.status}`);
+        throw new Error(
+          `Token refresh endpoint returned HTML (likely an error page). Status: ${response.status}`
+        );
       }
-      
+
       throw new Error(`Token refresh returned invalid JSON: ${responseText.substring(0, 200)}`);
     }
 

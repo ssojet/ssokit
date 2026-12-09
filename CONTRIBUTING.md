@@ -10,7 +10,7 @@ By participating in this project, you agree to abide by our [Code of Conduct](CO
 
 ### Prerequisites
 
-- Node.js 18+ 
+- Node.js 18+
 - pnpm 8+
 - Git
 
@@ -18,17 +18,20 @@ By participating in this project, you agree to abide by our [Code of Conduct](CO
 
 1. Fork the repository
 2. Clone your fork:
+
    ```bash
    git clone https://github.com/YOUR_USERNAME/ssojet-authkit.git
    cd ssojet-authkit
    ```
 
 3. Install dependencies:
+
    ```bash
    pnpm install
    ```
 
 4. Build all packages:
+
    ```bash
    pnpm -r build
    ```
@@ -59,6 +62,7 @@ ssojet-authkit/
 ### Making Changes
 
 1. Create a new branch:
+
    ```bash
    git checkout -b feature/your-feature-name
    ```
@@ -68,6 +72,7 @@ ssojet-authkit/
 3. Add/update tests for your changes
 
 4. Run linting and tests:
+
    ```bash
    pnpm lint
    pnpm test
@@ -92,6 +97,7 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/):
 - `chore:` Maintenance tasks
 
 Example:
+
 ```
 feat(authkit-team): add member search filter
 
@@ -109,6 +115,7 @@ feat(authkit-team): add member search filter
 5. Request review from maintainers
 
 **PR Guidelines:**
+
 - Keep PRs focused on a single concern
 - Include tests for new features
 - Update documentation as needed
@@ -127,15 +134,17 @@ pnpm changeset
 ```
 
 Follow the prompts:
+
 1. Select packages affected by your changes
 2. Choose bump type (major/minor/patch)
 3. Write a summary of your changes
 
 Example changeset:
+
 ```markdown
 ---
-"@ssojet/authkit-team": minor
-"@ssojet/authkit-react": patch
+'@ssojet/authkit-team': minor
+'@ssojet/authkit-react': patch
 ---
 
 Add search functionality to TeamManager widget and fix useMembers hook pagination
@@ -193,6 +202,7 @@ pnpm lint
 ```
 
 **Style Guidelines:**
+
 - Use TypeScript strict mode
 - Prefer named exports over default exports
 - Use async/await over promises
@@ -202,6 +212,7 @@ pnpm lint
 ## 🐛 Reporting Bugs
 
 Create an issue with:
+
 - Clear title and description
 - Steps to reproduce
 - Expected vs actual behavior
@@ -211,6 +222,7 @@ Create an issue with:
 ## 💡 Feature Requests
 
 We welcome feature requests! Please:
+
 - Check existing issues first
 - Describe the use case
 - Explain why this would benefit other users

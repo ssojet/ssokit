@@ -1,6 +1,6 @@
 /**
  * @ssojet/ssokit-team
- * 
+ *
  * Production-grade TeamManager widget with:
  * - Members table with roles and status
  * - Invite management with email validation

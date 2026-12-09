@@ -5,6 +5,7 @@ This document describes the improved logging system that provides better formatt
 ## Features
 
 ### 🎨 **Visual Distinction**
+
 - **Color-coded output** to distinguish between different log types
 - **Unique request IDs** to correlate requests and responses
 - **Structured formatting** with clear borders and sections
@@ -13,6 +14,7 @@ This document describes the improved logging system that provides better formatt
 ### 📊 **Log Categories**
 
 #### 1. API Route Logs (Cyan)
+
 ```
 ╭─────────────────────────────────────────────────────────────────────────────────╮
 │ [A1B2C3D4] API Route 2025-11-02 10:30:15.123                                     │
@@ -25,6 +27,7 @@ This document describes the improved logging system that provides better formatt
 ```
 
 #### 2. SSOJet API Client Logs (Magenta)
+
 ```
 ╭─────────────────────────────────────────────────────────────────────────────────╮
 │ [E5F6G7H8] SSOJet API 2025-11-02 10:30:15.456                                   │
@@ -37,11 +40,13 @@ This document describes the improved logging system that provides better formatt
 ```
 
 #### 3. Authentication Logs (Yellow)
+
 ```
 🔐 [AUTH] 2025-11-02 10:30:15.123 Session validated { userId: 'user123', email: 'user@example.com', organizations: 3 }
 ```
 
 #### 4. General Debug Logs (Gray)
+
 ```
 🔍 [DEBUG] 2025-11-02 10:30:15.123 Custom debug message { data: 'example' }
 ```
@@ -49,6 +54,7 @@ This document describes the improved logging system that provides better formatt
 ## Configuration
 
 ### Environment Variables
+
 ```bash
 # Enable debug logging (required)
 SSOJET_DEBUG=true
@@ -60,6 +66,7 @@ NODE_ENV=development
 ### Usage Examples
 
 #### In API Routes
+
 ```typescript
 import { Logger } from '@/lib/logger';
 
@@ -73,6 +80,7 @@ export async function GET(request: NextRequest, { params }: { params: { orgId: s
 ```
 
 #### Manual Logging
+
 ```typescript
 import { Logger } from '@/lib/logger';
 
@@ -92,6 +100,7 @@ Each API request gets a unique 8-character ID (e.g., `A1B2C3D4`) that allows you
 3. **Error debugging**: Correlate errors with specific requests
 
 ### Example Flow
+
 ```
 ╭─────────────────────────────────────────────────────────────────────────────────╮
 │ [REQ12345] API Route 2025-11-02 10:30:15.100                                     │
@@ -143,13 +152,16 @@ Errors are clearly highlighted with:
 ## Troubleshooting
 
 ### No Logs Appearing
+
 - Ensure `SSOJET_DEBUG=true` is set in your `.env.local`
 - Check that you're running in development mode (`NODE_ENV=development`)
 
 ### Logs Too Verbose
+
 - Set `SSOJET_DEBUG=false` to disable debug logging
 - Logs are automatically disabled in production unless explicitly enabled
 
 ### Colors Not Working
+
 - Ensure your terminal supports ANSI color codes
 - Most modern terminals (VS Code terminal, iTerm2, etc.) support colors by default

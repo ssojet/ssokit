@@ -59,12 +59,12 @@ export interface WebhookHandlerOptions {
 
 /**
  * Create a webhook handler that can be used in API routes
- * 
+ *
  * @example
  * ```typescript
  * // In your Next.js API route: app/api/webhooks/ssojet/route.ts
  * import { createWebhookHandler } from '@ssojet/ssokit-webhooks';
- * 
+ *
  * const handler = createWebhookHandler({
  *   secret: process.env.SSOJET_WEBHOOK_SECRET!,
  *   handlers: {
@@ -81,7 +81,7 @@ export interface WebhookHandlerOptions {
  *     }
  *   },
  * });
- * 
+ *
  * export async function POST(request: Request) {
  *   return handler(request);
  * }
@@ -92,11 +92,11 @@ export function createWebhookHandler(options: WebhookHandlerOptions) {
     try {
       // Get the raw body
       const body = await request.text();
-      
+
       // Get the signature from headers
-      const signature = request.headers.get('x-ssojet-signature') ||
-                       request.headers.get('x-webhook-signature');
-      
+      const signature =
+        request.headers.get('x-ssojet-signature') || request.headers.get('x-webhook-signature');
+
       if (!signature) {
         return new Response('Missing signature', { status: 401 });
       }
@@ -116,7 +116,8 @@ export function createWebhookHandler(options: WebhookHandlerOptions) {
       const event = parseEvent(body);
 
       // Find and execute the appropriate handler
-      const handler = options.handlers?.[event.event as keyof typeof options.handlers] || options.handlers?.['*'];
+      const handler =
+        options.handlers?.[event.event as keyof typeof options.handlers] || options.handlers?.['*'];
 
       if (handler) {
         try {
@@ -147,14 +148,14 @@ export function createWebhookHandler(options: WebhookHandlerOptions) {
 
 /**
  * Helper function to create a webhook handler for Express.js
- * 
+ *
  * @example
  * ```typescript
  * import express from 'express';
  * import { createExpressWebhookHandler } from '@ssojet/ssokit-webhooks';
- * 
+ *
  * const app = express();
- * 
+ *
  * app.post('/webhooks/ssojet',
  *   express.raw({ type: 'application/json' }),
  *   createExpressWebhookHandler({
@@ -173,11 +174,10 @@ export function createExpressWebhookHandler(options: WebhookHandlerOptions) {
     try {
       // Get the raw body
       const body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
-      
+
       // Get the signature from headers
-      const signature = req.headers['x-ssojet-signature'] ||
-                       req.headers['x-webhook-signature'];
-      
+      const signature = req.headers['x-ssojet-signature'] || req.headers['x-webhook-signature'];
+
       if (!signature) {
         return res.status(401).json({ error: 'Missing signature' });
       }
@@ -197,7 +197,8 @@ export function createExpressWebhookHandler(options: WebhookHandlerOptions) {
       const event = parseEvent(body);
 
       // Find and execute the appropriate handler
-      const handler = options.handlers?.[event.event as keyof typeof options.handlers] || options.handlers?.['*'];
+      const handler =
+        options.handlers?.[event.event as keyof typeof options.handlers] || options.handlers?.['*'];
 
       if (handler) {
         try {

@@ -3,7 +3,7 @@ import { ValidationError } from '@ssojet/ssokit-core/errors';
 
 /**
  * Parse and validate webhook event payload
- * 
+ *
  * @throws {ValidationError} if payload doesn't match expected schema
  */
 export function parseEvent(rawPayload: string): WebhookEvent {

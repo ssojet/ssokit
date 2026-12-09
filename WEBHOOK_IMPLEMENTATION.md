@@ -4,7 +4,7 @@
 
 We've successfully implemented comprehensive webhook handling for all SSOJet events. Here's what's been added:
 
-###  New Event Types Supported
+### New Event Types Supported
 
 1. **User Events**
    - `user.created` - New user account created
@@ -77,7 +77,7 @@ export async function POST(request: Request) {
 ✅ **Type-Safe Event Handling** - Full TypeScript support with proper typing  
 ✅ **Error Handling** - Built-in error handling with optional callbacks  
 ✅ **Multiple Frameworks** - Support for Next.js and Express.js  
-✅ **Zero Configuration** - Just provide your secret and handlers  
+✅ **Zero Configuration** - Just provide your secret and handlers
 
 ## Build Status
 
@@ -90,7 +90,7 @@ The new webhook handler functions (`createWebhookHandler` and `createExpressWebh
 To use the new functionality:
 
 1. The core schemas are built and working ✅
-2. The parser and type guards are built and working ✅  
+2. The parser and type guards are built and working ✅
 3. The webhook handler functions are available in the source ✅
 
 ### Next Steps to Fix Build
@@ -104,6 +104,7 @@ Since you specified not to change existing logic, Option C is recommended.
 ## Documentation
 
 Full documentation is available in:
+
 - `/packages/ssokit-webhooks/WEBHOOK_HANDLER.md` - Complete usage guide
 - Includes examples for all event types
 - Shows how to handle errors
@@ -114,7 +115,7 @@ Full documentation is available in:
 ✅ No changes to TeamManager or other existing components  
 ✅ No changes to existing SCIM logic  
 ✅ Just import and use the webhook handler in your API routes  
-✅ Customers don't need to implement webhooks manually  
+✅ Customers don't need to implement webhooks manually
 
 ## Example Event Payloads
 

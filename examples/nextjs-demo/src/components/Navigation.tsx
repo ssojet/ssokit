@@ -14,12 +14,10 @@ export default function Navigation() {
                 <div className="h-8 w-8 bg-blue-600 rounded-lg flex items-center justify-center">
                   <span className="text-white font-bold text-sm">SJ</span>
                 </div>
-                <span className="ml-2 text-lg font-semibold text-gray-900">
-                  SSOJet AuthKit
-                </span>
+                <span className="ml-2 text-lg font-semibold text-gray-900">SSOJet AuthKit</span>
               </div>
             </Link>
-            
+
             <div className="hidden sm:ml-6 sm:flex sm:space-x-8">
               <Link
                 href="/dashboard"
@@ -41,7 +39,7 @@ export default function Navigation() {
               </Link>
             </div>
           </div>
-          
+
           <div className="flex items-center">
             <UserProfile />
           </div>

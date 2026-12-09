@@ -249,9 +249,7 @@ export const WebhookMemberRoleUpdatedPayloadSchema = z.object({
   newRole: MemberRoleSchema,
 });
 
-export type WebhookMemberRoleUpdatedPayload = z.infer<
-  typeof WebhookMemberRoleUpdatedPayloadSchema
->;
+export type WebhookMemberRoleUpdatedPayload = z.infer<typeof WebhookMemberRoleUpdatedPayloadSchema>;
 
 // User event payloads
 export const WebhookUserCreatedPayloadSchema = z.object({
@@ -386,7 +384,9 @@ export const WebhookInvitationAcceptedPayloadSchema = z.object({
   }),
 });
 
-export type WebhookInvitationAcceptedPayload = z.infer<typeof WebhookInvitationAcceptedPayloadSchema>;
+export type WebhookInvitationAcceptedPayload = z.infer<
+  typeof WebhookInvitationAcceptedPayloadSchema
+>;
 
 export const WebhookInvitationRevokedPayloadSchema = z.object({
   invitation: z.object({

@@ -3,7 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "description": "SSOJet AuthKit - Production-grade team management UI + webhook-driven SCIM provisioning",
-  "keywords": ["ssojet", "authkit", "team-management", "scim", "webhooks", "authentication"],
+  "keywords": [
+    "ssojet",
+    "authkit",
+    "team-management",
+    "scim",
+    "webhooks",
+    "authentication"
+  ],
   "homepage": "https://github.com/ssojet/ssojet-authkit#readme",
   "repository": {
     "type": "git",

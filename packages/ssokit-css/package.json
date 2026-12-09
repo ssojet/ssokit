@@ -1,8 +1,14 @@
 {
-    "name": "@ssojet/ssokit-css",
+  "name": "@ssojet/ssokit-css",
   "version": "0.1.0",
   "description": "CSS tokens, theme presets, and Tailwind configuration for SSOJet AuthKit",
-  "keywords": ["ssojet", "authkit", "css", "theme", "tailwind"],
+  "keywords": [
+    "ssojet",
+    "authkit",
+    "css",
+    "theme",
+    "tailwind"
+  ],
   "homepage": "https://github.com/ssojet/ssojet-authkit#readme",
   "repository": {
     "type": "git",
@@ -22,7 +28,11 @@
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
-  "files": ["dist", "tailwind", "README.md"],
+  "files": [
+    "dist",
+    "tailwind",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",

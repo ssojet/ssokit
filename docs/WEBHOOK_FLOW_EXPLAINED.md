@@ -26,6 +26,7 @@ SSOJet Platform → Customer's Application → Customer's Business Logic
 When something happens in SSOJet (user created, invitation accepted, etc.), the SSOJet platform sends an HTTP POST request to the customer's webhook endpoint.
 
 **Example HTTP Request:**
+
 ```http
 POST https://customer-app.com/api/webhooks/ssojet
 Content-Type: application/json
@@ -47,6 +48,7 @@ X-SSOJet-Signature: sha256=abc123...
 ```
 
 The request includes:
+
 - **Body**: JSON payload with event details
 - **Header**: `X-SSOJet-Signature` for security verification
 
@@ -70,26 +72,26 @@ const handler = createWebhookHandler({
       await db.users.create({
         ssojetId: event.data.user.id,
         email: event.data.user.email,
-        name: `${event.data.user.first_name} ${event.data.user.last_name}`
+        name: `${event.data.user.first_name} ${event.data.user.last_name}`,
       });
-      
+
       await sendWelcomeEmail(event.data.user.email);
     },
-    
+
     'invitation.accepted': async (event) => {
       // Grant access to resources
       await grantTenantAccess(event.data.user_id, event.data.tenant_id);
     },
-    
+
     'group.created': async (event) => {
       // Sync group to customer's system
       await db.groups.create({
         ssojetId: event.data.group.id,
         name: event.data.group.name,
-        externalId: event.data.group.external_id
+        externalId: event.data.group.external_id,
       });
-    }
-  }
+    },
+  },
 });
 
 // Export as Next.js API route
@@ -106,7 +108,8 @@ import { createExpressWebhookHandler } from '@ssojet/ssokit-webhooks';
 
 const app = express();
 
-app.post('/webhooks/ssojet',
+app.post(
+  '/webhooks/ssojet',
   express.raw({ type: 'application/json' }), // Raw body needed for signature verification
   createExpressWebhookHandler({
     secret: process.env.SSOJET_WEBHOOK_SECRET!,
@@ -114,8 +117,8 @@ app.post('/webhooks/ssojet',
       'user.created': async (event) => {
         // Customer's logic here
         await handleNewUser(event.data.user);
-      }
-    }
+      },
+    },
   })
 );
 ```
@@ -134,9 +137,9 @@ import { verifyWebhookSignature } from './verify';
 
 // Automatically verifies the request is from SSOJet
 const isValid = await verifyWebhookSignature(
-  rawBody,           // Raw request body
-  signature,         // X-SSOJet-Signature header
-  config.secret      // Customer's secret
+  rawBody, // Raw request body
+  signature, // X-SSOJet-Signature header
+  config.secret // Customer's secret
 );
 
 if (!isValid) {
@@ -145,6 +148,7 @@ if (!isValid) {
 ```
 
 **Why this matters:**
+
 - Protects against fake webhook requests
 - Ensures data integrity
 - Customer doesn't need to implement this
@@ -160,6 +164,7 @@ const event = WebhookEventSchema.parse(await request.json());
 ```
 
 **What happens here:**
+
 - Validates event structure using Zod schemas
 - Ensures all required fields exist
 - Type-checks the payload
@@ -177,6 +182,7 @@ if (handler) {
 ```
 
 **What happens:**
+
 - Finds the correct handler function for the event type
 - Falls back to wildcard handler (`*`) if specific handler not found
 - Executes customer's business logic
@@ -280,28 +286,31 @@ try {
 ### ✅ **Customer Only Needs To:**
 
 1. **Install the package:**
+
    ```bash
    npm install @ssojet/ssokit-webhooks
    ```
 
 2. **Get webhook secret from SSOJet dashboard**
+
    ```env
    SSOJET_WEBHOOK_SECRET=whsec_abc123...
    ```
 
 3. **Create one file** with their event handlers:
+
    ```typescript
    import { createWebhookHandler } from '@ssojet/ssokit-webhooks';
-   
+
    const handler = createWebhookHandler({
      secret: process.env.SSOJET_WEBHOOK_SECRET!,
      handlers: {
        'user.created': async (event) => {
          // Their custom logic
-       }
-     }
+       },
+     },
    });
-   
+
    export async function POST(req: Request) {
      return handler(req);
    }
@@ -341,7 +350,7 @@ handlers: {
     event.data.user.id     // ✓ Autocomplete works
     event.data.user.phone  // ✗ Error if field doesn't exist
   },
-  
+
   'group.created': async (event) => {
     // event is automatically typed as GroupCreatedEvent
     event.data.group.name        // ✓ Correct type
@@ -355,6 +364,7 @@ handlers: {
 ## Event Type Examples
 
 ### User Events
+
 ```typescript
 'user.created': async (event) => {
   // New user signed up
@@ -376,6 +386,7 @@ handlers: {
 ```
 
 ### Directory Sync (SCIM) Events
+
 ```typescript
 'group.created': async (event) => {
   // New team/department created
@@ -394,6 +405,7 @@ handlers: {
 ```
 
 ### Invitation Events
+
 ```typescript
 'invitation.sent': async (event) => {
   // Track invitation in your system
@@ -413,6 +425,7 @@ handlers: {
 ```
 
 ### Tenant Events
+
 ```typescript
 'tenant.created': async (event) => {
   // New organization/workspace created
@@ -434,7 +447,7 @@ const handler = createWebhookHandler({
     'user.created': async (event) => {
       // If this throws an error...
       throw new Error('Database connection failed');
-    }
+    },
   },
   onError: (error, event) => {
     // ...this function is called
@@ -442,17 +455,17 @@ const handler = createWebhookHandler({
       event: event.event,
       eventId: event.event_id,
       error: error.message,
-      stack: error.stack
+      stack: error.stack,
     });
-    
+
     // Send to error tracking service
     Sentry.captureException(error, {
       tags: {
         webhook_event: event.event,
-        event_id: event.event_id
-      }
+        event_id: event.event_id,
+      },
     });
-  }
+  },
 });
 ```
 
@@ -461,11 +474,13 @@ const handler = createWebhookHandler({
 ## Security Features
 
 ### 1. **Signature Verification**
+
 - Uses HMAC-SHA256 algorithm
 - Compares received signature with computed signature
 - Prevents replay attacks and tampering
 
 ### 2. **Constant-Time Comparison**
+
 ```typescript
 // Inside verify.ts
 function timingSafeEqual(a: string, b: string): boolean {
@@ -477,6 +492,7 @@ function timingSafeEqual(a: string, b: string): boolean {
 ```
 
 ### 3. **Schema Validation**
+
 - All payloads validated with Zod
 - Rejects malformed requests
 - Type-safe at compile and runtime
@@ -494,7 +510,9 @@ import { createWebhookHandler } from '@ssojet/ssokit-webhooks';
 
 const handler = createWebhookHandler({
   secret: process.env.SSOJET_WEBHOOK_SECRET!,
-  handlers: { /* ... */ }
+  handlers: {
+    /* ... */
+  },
 });
 
 export async function POST(request: Request) {
@@ -503,6 +521,7 @@ export async function POST(request: Request) {
 ```
 
 **How it works:**
+
 - Uses Web API `Request`/`Response`
 - Works with Next.js 13+ App Router
 - Automatic body parsing
@@ -520,11 +539,14 @@ import { createExpressWebhookHandler } from '@ssojet/ssokit-webhooks';
 
 const router = express.Router();
 
-router.post('/webhooks/ssojet',
+router.post(
+  '/webhooks/ssojet',
   express.raw({ type: 'application/json' }), // IMPORTANT!
   createExpressWebhookHandler({
     secret: process.env.SSOJET_WEBHOOK_SECRET!,
-    handlers: { /* ... */ }
+    handlers: {
+      /* ... */
+    },
   })
 );
 
@@ -532,6 +554,7 @@ export default router;
 ```
 
 **Why `express.raw()`?**
+
 - Signature verification needs raw body
 - `express.json()` modifies the body
 - Raw middleware preserves original bytes
@@ -553,25 +576,28 @@ export default router;
 ### What Each File Does:
 
 **`verify.ts`** - Signature Verification
+
 ```typescript
 export async function verifyWebhookSignature(
   payload: string | Buffer,
   signature: string,
   secret: string
-): Promise<boolean>
+): Promise<boolean>;
 ```
 
 **`parser.ts`** - Type Guards
+
 ```typescript
-export function isUserCreatedEvent(event: WebhookEvent): event is UserCreatedEvent
-export function isGroupCreatedEvent(event: WebhookEvent): event is GroupCreatedEvent
+export function isUserCreatedEvent(event: WebhookEvent): event is UserCreatedEvent;
+export function isGroupCreatedEvent(event: WebhookEvent): event is GroupCreatedEvent;
 // ... etc
 ```
 
 **`webhook-handler.ts`** - Main Handler Functions
+
 ```typescript
-export function createWebhookHandler(config: WebhookConfig)
-export function createExpressWebhookHandler(config: WebhookConfig)
+export function createWebhookHandler(config: WebhookConfig);
+export function createExpressWebhookHandler(config: WebhookConfig);
 ```
 
 ---
@@ -588,12 +614,12 @@ import { sendEmail } from '@/lib/email';
 
 const handler = createWebhookHandler({
   secret: process.env.SSOJET_WEBHOOK_SECRET!,
-  
+
   handlers: {
     // Handle new user creation
     'user.created': async (event) => {
       const { user } = event.data;
-      
+
       // 1. Create user in database
       await db.users.create({
         data: {
@@ -601,78 +627,78 @@ const handler = createWebhookHandler({
           email: user.email,
           firstName: user.first_name,
           lastName: user.last_name,
-          createdAt: new Date(user.created_at)
-        }
+          createdAt: new Date(user.created_at),
+        },
       });
-      
+
       // 2. Send welcome email
       await sendEmail({
         to: user.email,
         subject: 'Welcome to our platform!',
         template: 'welcome',
-        data: { name: user.first_name }
+        data: { name: user.first_name },
       });
-      
+
       // 3. Create default user settings
       await db.userSettings.create({
         data: {
           userId: user.id,
           theme: 'light',
-          notifications: true
-        }
+          notifications: true,
+        },
       });
     },
-    
+
     // Handle user updates
     'user.updated': async (event) => {
       const { user } = event.data;
-      
+
       await db.users.update({
         where: { ssojetId: user.id },
         data: {
           email: user.email,
           firstName: user.first_name,
           lastName: user.last_name,
-          updatedAt: new Date()
-        }
+          updatedAt: new Date(),
+        },
       });
     },
-    
+
     // Handle invitation acceptance
     'invitation.accepted': async (event) => {
       const { user_id, tenant_id } = event.data;
-      
+
       // Grant access to tenant resources
       await db.tenantMembers.create({
         data: {
           userId: user_id,
           tenantId: tenant_id,
           role: 'member',
-          joinedAt: new Date()
-        }
+          joinedAt: new Date(),
+        },
       });
-      
+
       // Notify team admin
       await notifyTeamAdmin(tenant_id, user_id);
     },
-    
+
     // Catch-all for unhandled events
     '*': async (event) => {
       console.log('Received event:', event.event);
-    }
+    },
   },
-  
+
   // Error handling
   onError: (error, event) => {
     console.error('Webhook processing failed:', {
       event: event.event,
       eventId: event.event_id,
-      error: error.message
+      error: error.message,
     });
-    
+
     // Send to monitoring service
     Sentry.captureException(error);
-  }
+  },
 });
 
 export async function POST(request: Request) {
@@ -716,16 +742,16 @@ curl -X POST http://localhost:3000/api/webhooks/ssojet \
 
 ## Benefits for Customers
 
-| What They Get | Without Your Package | With Your Package |
-|---------------|---------------------|-------------------|
-| **Signature Verification** | Must implement manually | ✅ Automatic |
-| **Payload Parsing** | Manual JSON parsing | ✅ Automatic with validation |
-| **Type Safety** | Must define types | ✅ Full TypeScript support |
-| **Error Handling** | Must implement | ✅ Built-in with callbacks |
-| **Multiple Events** | Switch/case logic | ✅ Clean handler object |
-| **Framework Support** | DIY adapters | ✅ Next.js & Express ready |
-| **Security** | Research & implement | ✅ Production-ready |
-| **Code Lines** | 100-200 lines | ✅ 10-20 lines |
+| What They Get              | Without Your Package    | With Your Package            |
+| -------------------------- | ----------------------- | ---------------------------- |
+| **Signature Verification** | Must implement manually | ✅ Automatic                 |
+| **Payload Parsing**        | Manual JSON parsing     | ✅ Automatic with validation |
+| **Type Safety**            | Must define types       | ✅ Full TypeScript support   |
+| **Error Handling**         | Must implement          | ✅ Built-in with callbacks   |
+| **Multiple Events**        | Switch/case logic       | ✅ Clean handler object      |
+| **Framework Support**      | DIY adapters            | ✅ Next.js & Express ready   |
+| **Security**               | Research & implement    | ✅ Production-ready          |
+| **Code Lines**             | 100-200 lines           | ✅ 10-20 lines               |
 
 ---
 

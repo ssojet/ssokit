@@ -14,10 +14,7 @@ export function createRouteHandlers() {
         const data = await client.getOrganization(params.orgId);
         return NextResponse.json(data);
       } catch (err: any) {
-        return NextResponse.json(
-          { error: err.message },
-          { status: err.statusCode || 500 }
-        );
+        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
       }
     },
 
@@ -28,10 +25,7 @@ export function createRouteHandlers() {
         const data = await client.updateOrganization(params.orgId, body);
         return NextResponse.json(data);
       } catch (err: any) {
-        return NextResponse.json(
-          { error: err.message },
-          { status: err.statusCode || 500 }
-        );
+        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
       }
     },
 
@@ -43,14 +37,11 @@ export function createRouteHandlers() {
         searchParams.forEach((value, key) => {
           queryParams[key] = value;
         });
-        
+
         const data = await client.listMembers(params.orgId, queryParams);
         return NextResponse.json(data);
       } catch (err: any) {
-        return NextResponse.json(
-          { error: err.message },
-          { status: err.statusCode || 500 }
-        );
+        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
       }
     },
 
@@ -61,10 +52,7 @@ export function createRouteHandlers() {
         const data = await client.addMember(params.orgId, body);
         return NextResponse.json(data);
       } catch (err: any) {
-        return NextResponse.json(
-          { error: err.message },
-          { status: err.statusCode || 500 }
-        );
+        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
       }
     },
 
@@ -78,10 +66,7 @@ export function createRouteHandlers() {
         const data = await client.updateMember(params.orgId, params.memberId, body);
         return NextResponse.json(data);
       } catch (err: any) {
-        return NextResponse.json(
-          { error: err.message },
-          { status: err.statusCode || 500 }
-        );
+        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
       }
     },
 
@@ -95,10 +80,7 @@ export function createRouteHandlers() {
         const result = await client.removeMember(params.orgId, params.memberId);
         return NextResponse.json(result);
       } catch (err: any) {
-        return NextResponse.json(
-          { error: err.message },
-          { status: err.statusCode || 500 }
-        );
+        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
       }
     },
 
@@ -108,10 +90,7 @@ export function createRouteHandlers() {
         const data = await client.listInvites(params.orgId);
         return NextResponse.json(data);
       } catch (err: any) {
-        return NextResponse.json(
-          { error: err.message },
-          { status: err.statusCode || 500 }
-        );
+        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
       }
     },
 
@@ -122,27 +101,18 @@ export function createRouteHandlers() {
         const data = await client.createInvite(params.orgId, body);
         return NextResponse.json(data);
       } catch (err: any) {
-        return NextResponse.json(
-          { error: err.message },
-          { status: err.statusCode || 500 }
-        );
+        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
       }
     },
 
     // POST /api/authkit/orgs/[orgId]/invites/resend
-    async resendInvite(
-      req: NextRequest,
-      { params }: { params: { orgId: string } }
-    ) {
+    async resendInvite(req: NextRequest, { params }: { params: { orgId: string } }) {
       try {
         const payload = await req.json();
         const data = await client.resendInvite(params.orgId, payload);
         return NextResponse.json(data);
       } catch (err: any) {
-        return NextResponse.json(
-          { error: err.message },
-          { status: err.statusCode || 500 }
-        );
+        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
       }
     },
 
@@ -155,10 +125,7 @@ export function createRouteHandlers() {
         const data = await client.revokeInvite(params.orgId, params.inviteId);
         return NextResponse.json(data);
       } catch (err: any) {
-        return NextResponse.json(
-          { error: err.message },
-          { status: err.statusCode || 500 }
-        );
+        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
       }
     },
 
@@ -170,37 +137,27 @@ export function createRouteHandlers() {
         const data = await client.listAuditEvents(params.orgId, cursor);
         return NextResponse.json(data);
       } catch (err: any) {
-        return NextResponse.json(
-          { error: err.message },
-          { status: err.statusCode || 500 }
-        );
+        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
       }
     },
 
     // GET /api/authkit/orgs/[orgId]/roles
     async listRoles(_req: NextRequest, _params: { params: { orgId: string } }) {
       try {
-       
         const data = await client.listRoles();
         return NextResponse.json(data);
       } catch (err: any) {
-        return NextResponse.json(
-          { error: err.message },
-          { status: err.statusCode || 500 }
-        );
+        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
       }
     },
 
-        // GET /api/authkit/users/[userId]/orgs
+    // GET /api/authkit/users/[userId]/orgs
     async listUserOrganizations(_req: NextRequest, { params }: { params: { userId: string } }) {
       try {
         const data = await client.listUserOrganizations(params.userId);
         return NextResponse.json(data);
       } catch (err: any) {
-        return NextResponse.json(
-          { error: err.message },
-          { status: err.statusCode || 500 }
-        );
+        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
       }
     },
   };

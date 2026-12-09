@@ -1,7 +1,4 @@
-import type {
-  RoleDefinition,
-  AuditEvent,
-} from '@ssojet/ssokit-core';
+import type { RoleDefinition, AuditEvent } from '@ssojet/ssokit-core';
 
 /**
  * UI-specific member interface for component display

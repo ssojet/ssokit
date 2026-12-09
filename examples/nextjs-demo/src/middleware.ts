@@ -13,7 +13,7 @@ export default withAuth(
         if (req.nextUrl.pathname.startsWith('/dashboard')) {
           return !!token;
         }
-        
+
         // Allow all other routes
         return true;
       },
@@ -25,8 +25,5 @@ export default withAuth(
 );
 
 export const config = {
-  matcher: [
-    '/dashboard/:path*',
-    '/api/authkit/:path*',
-  ],
+  matcher: ['/dashboard/:path*', '/api/authkit/:path*'],
 };

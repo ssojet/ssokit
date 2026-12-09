@@ -37,8 +37,8 @@
     "@types/react-dom": "^18.2.18",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "tsup": "^8.0.1",
-    "typescript": "^5.3.3"
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2"
   },
   "publishConfig": {
     "access": "public"

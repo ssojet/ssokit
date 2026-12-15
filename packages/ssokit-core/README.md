@@ -1,4 +1,4 @@
-# @ssojet/authkit-core
+# @ssojet/ssokit-core
 
 Core types, schemas, error classes, and configuration utilities for SSOJet AuthKit.
 
@@ -12,7 +12,7 @@ Core types, schemas, error classes, and configuration utilities for SSOJet AuthK
 ## Installation
 
 ```bash
-pnpm add @ssojet/authkit-core zod
+pnpm add @ssojet/ssokit-core zod
 ```
 
 ## Usage
@@ -25,7 +25,7 @@ import {
   readScimServerConfig,
   readWebhookServerConfig,
   readPublicConfig,
-} from '@ssojet/authkit-core/config';
+} from '@ssojet/ssokit-core/config';
 
 // Server-side only
 const ssojetConfig = readSSOJetServerConfig();
@@ -45,7 +45,7 @@ const publicConfig = readPublicConfig();
 ### Schemas
 
 ```typescript
-import { MemberSchema, WebhookEventSchema } from '@ssojet/authkit-core';
+import { MemberSchema, WebhookEventSchema } from '@ssojet/ssokit-core';
 
 const member = MemberSchema.parse(apiResponse);
 const event = WebhookEventSchema.parse(webhookPayload);
@@ -54,7 +54,7 @@ const event = WebhookEventSchema.parse(webhookPayload);
 ### Errors
 
 ```typescript
-import { ConfigError, ApiError, ValidationError } from '@ssojet/authkit-core/errors';
+import { ConfigError, ApiError, ValidationError } from '@ssojet/ssokit-core/errors';
 
 try {
   const config = readSSOJetServerConfig();

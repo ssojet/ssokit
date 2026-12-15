@@ -54,7 +54,7 @@ export function hasChangelogEntry(changelog, version) {
 
 /** Asks the registry whether name@version exists. */
 export async function isPublished(name, version, fetchImpl = fetch) {
-  const url = `${REGISTRY}/${name.replace('/', '%2F')}/${encodeURIComponent(version)}`;
+  const url = `${REGISTRY}/${name.replaceAll('/', '%2F')}/${encodeURIComponent(version)}`;
   const res = await fetchImpl(url, { headers: { accept: 'application/json' } });
   if (res.status === 200) return true;
   if (res.status === 404) return false;

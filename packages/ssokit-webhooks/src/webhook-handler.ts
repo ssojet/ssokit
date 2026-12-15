@@ -1,4 +1,5 @@
-import { WebhookEvent } from '@ssojet/ssokit-core';
+import type { WebhookEvent } from '@ssojet/ssokit-core';
+import { ValidationError, WebhookVerificationError } from '@ssojet/ssokit-core/errors';
 import { parseEvent } from './parser.js';
 import { verifySignature } from './verify.js';
 
@@ -15,6 +16,11 @@ export interface WebhookHandlerOptions {
    * Secret key for verifying webhook signatures
    */
   secret: string;
+
+  /**
+   * Maximum age (and clock skew) of a webhook, in seconds. Default 300.
+   */
+  tolerance?: number;
 
   /**
    * Event handlers for different webhook events
@@ -57,6 +63,83 @@ export interface WebhookHandlerOptions {
   onError?: (error: Error, event?: WebhookEvent) => void;
 }
 
+interface WebhookResult {
+  status: number;
+  error?: string;
+}
+
+function report(options: WebhookHandlerOptions, err: unknown, event?: WebhookEvent): void {
+  const error = err instanceof Error ? err : new Error(String(err));
+  if (options.onError) {
+    options.onError(error, event);
+  } else {
+    console.error(
+      event ? `Error handling webhook event ${event.event}:` : 'Error processing webhook:',
+      error
+    );
+  }
+}
+
+/**
+ * Verifies, parses and dispatches one delivery. Shared by both adapters so
+ * that they answer the same way:
+ * - 401 for a missing or invalid signature (including a stale timestamp),
+ * - 400 for a correctly signed body that is not a valid event,
+ * - 500 when the application's handler throws, so the sender retries,
+ * - 200 otherwise.
+ */
+async function processWebhook(
+  options: WebhookHandlerOptions,
+  body: string,
+  signature: string | undefined
+): Promise<WebhookResult> {
+  if (!signature) {
+    return { status: 401, error: 'Missing signature' };
+  }
+
+  try {
+    verifySignature({
+      rawBody: body,
+      header: signature,
+      secret: options.secret,
+      tolerance: options.tolerance,
+    });
+  } catch (err) {
+    if (err instanceof WebhookVerificationError) {
+      return { status: 401, error: 'Invalid signature' };
+    }
+    report(options, err);
+    return { status: 500, error: 'Webhook processing error' };
+  }
+
+  let event: WebhookEvent;
+  try {
+    event = parseEvent(body);
+  } catch (err) {
+    if (err instanceof ValidationError) {
+      report(options, err);
+      return { status: 400, error: 'Invalid webhook payload' };
+    }
+    report(options, err);
+    return { status: 500, error: 'Webhook processing error' };
+  }
+
+  const handler =
+    options.handlers?.[event.event as keyof NonNullable<typeof options.handlers>] ??
+    options.handlers?.['*'];
+
+  if (handler) {
+    try {
+      await handler(event);
+    } catch (err) {
+      report(options, err, event);
+      return { status: 500, error: 'Webhook handler error' };
+    }
+  }
+
+  return { status: 200 };
+}
+
 /**
  * Create a webhook handler that can be used in API routes
  *
@@ -89,60 +172,22 @@ export interface WebhookHandlerOptions {
  */
 export function createWebhookHandler(options: WebhookHandlerOptions) {
   return async (request: Request): Promise<Response> => {
+    let body: string;
     try {
-      // Get the raw body
-      const body = await request.text();
-
-      // Get the signature from headers
-      const signature =
-        request.headers.get('x-ssojet-signature') || request.headers.get('x-webhook-signature');
-
-      if (!signature) {
-        return new Response('Missing signature', { status: 401 });
-      }
-
-      // Verify the signature
-      const isValid = verifySignature({
-        rawBody: body,
-        header: signature,
-        secret: options.secret,
-      });
-
-      if (!isValid) {
-        return new Response('Invalid signature', { status: 401 });
-      }
-
-      // Parse the event
-      const event = parseEvent(body);
-
-      // Find and execute the appropriate handler
-      const handler =
-        options.handlers?.[event.event as keyof typeof options.handlers] || options.handlers?.['*'];
-
-      if (handler) {
-        try {
-          await handler(event);
-        } catch (error) {
-          const err = error instanceof Error ? error : new Error(String(error));
-          if (options.onError) {
-            options.onError(err, event);
-          } else {
-            console.error(`Error handling webhook event ${event.event}:`, err);
-          }
-          return new Response('Webhook handler error', { status: 500 });
-        }
-      }
-
-      return new Response('Webhook received', { status: 200 });
-    } catch (error) {
-      const err = error instanceof Error ? error : new Error(String(error));
-      if (options.onError) {
-        options.onError(err);
-      } else {
-        console.error('Error processing webhook:', err);
-      }
+      // The signature covers the exact bytes sent, so read the raw text.
+      body = await request.text();
+    } catch (err) {
+      report(options, err);
       return new Response('Webhook processing error', { status: 500 });
     }
+
+    const signature =
+      request.headers.get('x-ssojet-signature') ??
+      request.headers.get('x-webhook-signature') ??
+      undefined;
+
+    const result = await processWebhook(options, body, signature);
+    return new Response(result.error ?? 'Webhook received', { status: result.status });
   };
 }
 
@@ -170,59 +215,37 @@ export function createWebhookHandler(options: WebhookHandlerOptions) {
  * ```
  */
 export function createExpressWebhookHandler(options: WebhookHandlerOptions) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return async (req: any, res: any) => {
-    try {
-      // Get the raw body
-      const body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
-
-      // Get the signature from headers
-      const signature = req.headers['x-ssojet-signature'] || req.headers['x-webhook-signature'];
-
-      if (!signature) {
-        return res.status(401).json({ error: 'Missing signature' });
-      }
-
-      // Verify the signature
-      const isValid = verifySignature({
-        rawBody: body,
-        header: signature,
-        secret: options.secret,
-      });
-
-      if (!isValid) {
-        return res.status(401).json({ error: 'Invalid signature' });
-      }
-
-      // Parse the event
-      const event = parseEvent(body);
-
-      // Find and execute the appropriate handler
-      const handler =
-        options.handlers?.[event.event as keyof typeof options.handlers] || options.handlers?.['*'];
-
-      if (handler) {
-        try {
-          await handler(event);
-        } catch (error) {
-          const err = error instanceof Error ? error : new Error(String(error));
-          if (options.onError) {
-            options.onError(err, event);
-          } else {
-            console.error(`Error handling webhook event ${event.event}:`, err);
-          }
-          return res.status(500).json({ error: 'Webhook handler error' });
-        }
-      }
-
-      return res.status(200).json({ received: true });
-    } catch (error) {
-      const err = error instanceof Error ? error : new Error(String(error));
-      if (options.onError) {
-        options.onError(err);
-      } else {
-        console.error('Error processing webhook:', err);
-      }
+    // The signature covers the exact bytes sent. Re-serialising a parsed body
+    // (express.json()) does not reproduce them, so require the raw body.
+    let body: string;
+    if (Buffer.isBuffer(req.body)) {
+      body = req.body.toString('utf8');
+    } else if (typeof req.body === 'string') {
+      body = req.body;
+    } else {
+      report(
+        options,
+        new Error(
+          'Webhook route needs the raw request body. Mount it with ' +
+            "express.raw({ type: 'application/json' }) and before express.json()."
+        )
+      );
       return res.status(500).json({ error: 'Webhook processing error' });
     }
+
+    const header = req.headers?.['x-ssojet-signature'] ?? req.headers?.['x-webhook-signature'];
+    const signature = Array.isArray(header) ? header[0] : header;
+
+    const result = await processWebhook(
+      options,
+      body,
+      typeof signature === 'string' ? signature : undefined
+    );
+    if (result.error) {
+      return res.status(result.status).json({ error: result.error });
+    }
+    return res.status(200).json({ received: true });
   };
 }

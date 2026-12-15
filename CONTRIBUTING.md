@@ -143,12 +143,53 @@ Example changeset:
 
 ```markdown
 ---
-'@ssojet/authkit-team': minor
-'@ssojet/authkit-react': patch
+'@ssojet/ssokit-team': minor
+'@ssojet/ssokit-react': patch
 ---
 
 Add search functionality to TeamManager widget and fix useMembers hook pagination
 ```
+
+## Releasing
+
+Nothing reaches npm without a changeset. `.github/workflows/release.yml`:
+
+1. On every push to `main`, the `version` job opens or updates a
+   **Version Packages** PR from the pending changesets. It never publishes.
+2. Merging that PR bumps the versions and writes each `CHANGELOG.md`. On that
+   push there are no pending changesets, so the `publish` job runs
+   `scripts/release.mjs`: it publishes a package only if its version is not on
+   npm **and** its `CHANGELOG.md` has a heading for that version. Every other
+   unpublished version is reported as blocked and skipped.
+3. Before uploading, the job runs format, lint, typecheck, build, the
+   `'use client'` check, the tests and publint/arethetypeswrong. It publishes
+   with npm trusted publishing (OIDC) and provenance.
+
+See what a release would publish, without publishing anything:
+
+```bash
+pnpm release:plan
+```
+
+### First publish of a package
+
+Trusted publishing can only be configured for a package that already exists
+on npm, so the first version needs a token:
+
+1. Add changesets for the packages (`pnpm changeset`), merge, then review the
+   Version Packages PR. Do not merge it yet.
+2. Create a granular npm access token that can publish only `@ssojet/ssokit-*`,
+   with a short expiry, and save it as the `NPM_TOKEN` secret of the `npm`
+   environment of this repository.
+3. Merge the Version Packages PR. The `publish` job publishes with the token
+   (provenance is still attached).
+4. On npmjs.com, for each package: Settings, Trusted publishing, GitHub
+   Actions, repository `ssojet/ssokit`, workflow `release.yml`, environment
+   `npm`.
+5. Delete the `NPM_TOKEN` secret and revoke the token.
+
+To retry a failed publish, run the Release workflow by hand
+(workflow_dispatch). It defaults to a dry run; untick "dry run" to publish.
 
 ## 🧪 Testing
 
@@ -158,11 +199,8 @@ Add search functionality to TeamManager widget and fix useMembers hook paginatio
 # Run all tests
 pnpm test
 
-# Run tests in watch mode
-pnpm test:watch
-
 # Run tests for specific package
-pnpm -F @ssojet/authkit-core test
+pnpm -F @ssojet/ssokit-core test
 ```
 
 ### E2E Tests

@@ -83,7 +83,7 @@ NEXT_PUBLIC_DEFAULT_SSOJET_AUTHORITY=https://api.ssojet.com
 // app/api/ssokit/orgs/[orgId]/route.ts
 import { createRouteHandlers } from '@ssojet/ssokit-next/routes';
 
-const handlers = createRouteHandlers();
+const handlers = createRouteHandlers({ getAccessToken });
 
 export const GET = handlers.getOrganization;
 export const PATCH = handlers.updateOrganization;
@@ -91,7 +91,7 @@ export const PATCH = handlers.updateOrganization;
 
 ```typescript
 // app/api/ssokit/orgs/[orgId]/members/route.ts
-const handlers = createRouteHandlers();
+const handlers = createRouteHandlers({ getAccessToken });
 
 export const GET = handlers.listMembers;
 export const POST = handlers.addMember;

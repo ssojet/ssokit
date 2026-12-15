@@ -1,4 +1,4 @@
-# @ssojet/authkit-team
+# @ssojet/ssokit-team
 
 Production-grade TeamManager widget for SSOJet AuthKit.
 
@@ -15,7 +15,7 @@ Production-grade TeamManager widget for SSOJet AuthKit.
 ## Installation
 
 ```bash
-pnpm add @ssojet/authkit-team @ssojet/authkit-react @ssojet/authkit-core @ssojet/authkit-css
+pnpm add @ssojet/ssokit-team @ssojet/ssokit-react @ssojet/ssokit-core @ssojet/ssokit-css
 ```
 
 ## Usage
@@ -23,9 +23,9 @@ pnpm add @ssojet/authkit-team @ssojet/authkit-react @ssojet/authkit-core @ssojet
 ### Full Widget
 
 ```tsx
-import { AuthKitProvider } from '@ssojet/authkit-react';
-import { TeamManager } from '@ssojet/authkit-team';
-import '@ssojet/authkit-team/styles.css';
+import { AuthKitProvider } from '@ssojet/ssokit-react';
+import { TeamManager } from '@ssojet/ssokit-team';
+import '@ssojet/ssokit-team/styles.css';
 
 function App() {
   return (
@@ -39,8 +39,8 @@ function App() {
 ### Individual Components
 
 ```tsx
-import { MembersTable, InviteDialog } from '@ssojet/authkit-team';
-import { useMembers, useRoles } from '@ssojet/authkit-react';
+import { MembersTable, InviteDialog } from '@ssojet/ssokit-team';
+import { useMembers, useRoles } from '@ssojet/ssokit-react';
 
 function CustomTeamUI() {
   const { data: members } = useMembers('org_123');
@@ -135,10 +135,10 @@ Displays team activity audit log.
 
 ## Theming
 
-The widget uses CSS custom properties from `@ssojet/authkit-css`. Apply a theme:
+The widget uses CSS custom properties from `@ssojet/ssokit-css`. Apply a theme:
 
 ```tsx
-import { applyThemePreset } from '@ssojet/authkit-css';
+import { applyThemePreset } from '@ssojet/ssokit-css';
 
 applyThemePreset('dark');
 ```

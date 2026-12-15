@@ -15,6 +15,11 @@ import type {
   UserOrganization,
 } from '@ssojet/ssokit-core';
 
+/** Encodes an ID as one URL path segment, so it cannot add or climb segments. */
+function seg(id: string): string {
+  return encodeURIComponent(id);
+}
+
 interface UseApiOptions {
   onError?: (error: Error) => void;
 }
@@ -43,12 +48,15 @@ export function useApi<T>(options?: UseApiOptions) {
         });
 
         if (!response.ok) {
-          const errorData = await response.json().catch(() => ({ message: response.statusText }));
-          throw new Error(errorData.message || `Request failed with status ${response.status}`);
+          const errorData = await response.json().catch(() => ({}));
+          // The ssokit-next route handlers answer { error }; other backends { message }.
+          const message = errorData?.error || errorData?.message || response.statusText;
+          throw new Error(message || `Request failed with status ${response.status}`);
         }
 
-        const data = await response.json();
-        return data as T;
+        // DELETE answers 204 No Content.
+        const text = await response.text();
+        return (text ? JSON.parse(text) : undefined) as T;
       } catch (err) {
         const error = err instanceof Error ? err : new Error('Unknown error occurred');
         setError(error);
@@ -71,12 +79,12 @@ export function useOrganization(organizationId: string) {
   const { request, loading, error } = useApi<Organization>();
 
   const get = useCallback(() => {
-    return request(`/orgs/${organizationId}`);
+    return request(`/orgs/${seg(organizationId)}`);
   }, [organizationId, request]);
 
   const update = useCallback(
     (data: OrganizationUpdate) => {
-      return request(`/orgs/${organizationId}`, {
+      return request(`/orgs/${seg(organizationId)}`, {
         method: 'PATCH',
         body: JSON.stringify(data),
       });
@@ -101,14 +109,14 @@ export function useMembers(organizationId: string) {
       if (params?.cursor) searchParams.set('cursor', params.cursor);
 
       const query = searchParams.toString();
-      return request(`/orgs/${organizationId}/members${query ? `?${query}` : ''}`);
+      return request(`/orgs/${seg(organizationId)}/members${query ? `?${query}` : ''}`);
     },
     [organizationId, request]
   );
 
   const add = useCallback(
     (data: AddMemberRequest) => {
-      return request(`/orgs/${organizationId}/members`, {
+      return request(`/orgs/${seg(organizationId)}/members`, {
         method: 'POST',
         body: JSON.stringify(data),
       });
@@ -118,7 +126,7 @@ export function useMembers(organizationId: string) {
 
   const update = useCallback(
     (memberId: string, data: UpdateMemberRequest) => {
-      return request(`/orgs/${organizationId}/members/${memberId}`, {
+      return request(`/orgs/${seg(organizationId)}/members/${seg(memberId)}`, {
         method: 'PATCH',
         body: JSON.stringify(data),
       });
@@ -128,7 +136,7 @@ export function useMembers(organizationId: string) {
 
   const remove = useCallback(
     (memberId: string) => {
-      return request(`/orgs/${organizationId}/members/${memberId}`, {
+      return request(`/orgs/${seg(organizationId)}/members/${seg(memberId)}`, {
         method: 'DELETE',
       });
     },
@@ -145,12 +153,12 @@ export function useInvites(organizationId: string) {
   const { request, loading, error } = useApi<InviteListResponse>();
 
   const list = useCallback(() => {
-    return request(`/orgs/${organizationId}/invites`);
+    return request(`/orgs/${seg(organizationId)}/invites`);
   }, [organizationId, request]);
 
   const create = useCallback(
     (data: CreateInviteRequest) => {
-      return request(`/orgs/${organizationId}/invites`, {
+      return request(`/orgs/${seg(organizationId)}/invites`, {
         method: 'POST',
         body: JSON.stringify(data),
       });
@@ -160,7 +168,7 @@ export function useInvites(organizationId: string) {
 
   const resend = useCallback(
     (inviteId: string) => {
-      return request(`/orgs/${organizationId}/invites/${inviteId}/resend`, {
+      return request(`/orgs/${seg(organizationId)}/invites/${seg(inviteId)}/resend`, {
         method: 'POST',
       });
     },
@@ -169,7 +177,7 @@ export function useInvites(organizationId: string) {
 
   const revoke = useCallback(
     (inviteId: string) => {
-      return request(`/orgs/${organizationId}/invites/${inviteId}`, {
+      return request(`/orgs/${seg(organizationId)}/invites/${seg(inviteId)}`, {
         method: 'DELETE',
       });
     },
@@ -187,8 +195,8 @@ export function useAuditLog(organizationId: string) {
 
   const list = useCallback(
     (cursor?: string) => {
-      const query = cursor ? `?cursor=${cursor}` : '';
-      return request(`/orgs/${organizationId}/audit${query}`);
+      const query = cursor ? `?${new URLSearchParams({ cursor })}` : '';
+      return request(`/orgs/${seg(organizationId)}/audit${query}`);
     },
     [organizationId, request]
   );
@@ -203,7 +211,7 @@ export function useRoles(organizationId: string) {
   const { request, loading, error } = useApi<{ data: RoleDefinition[] }>();
 
   const list = useCallback(() => {
-    return request(`/orgs/${organizationId}/roles`);
+    return request(`/orgs/${seg(organizationId)}/roles`);
   }, [organizationId, request]);
 
   return { list, loading, error };

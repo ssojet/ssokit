@@ -1,4 +1,4 @@
-# @ssojet/authkit-css
+# @ssojet/ssokit-css
 
 CSS tokens, theme presets, and Tailwind configuration for SSOJet AuthKit.
 
@@ -12,7 +12,7 @@ CSS tokens, theme presets, and Tailwind configuration for SSOJet AuthKit.
 ## Installation
 
 ```bash
-pnpm add @ssojet/authkit-css
+pnpm add @ssojet/ssokit-css
 ```
 
 ## Usage
@@ -20,21 +20,21 @@ pnpm add @ssojet/authkit-css
 ### Import CSS
 
 ```typescript
-import '@ssojet/authkit-css/styles.css';
+import '@ssojet/ssokit-css/styles.css';
 ```
 
 ### Apply Theme via Class
 
 ```tsx
-<div className="ak-root ak-theme-dark">{/* Your AuthKit widgets */}</div>
+<div className="sk-root sk-theme-dark">{/* Your AuthKit widgets */}</div>
 ```
 
 ### Apply Theme via JavaScript
 
 ```typescript
-import { applyTheme } from '@ssojet/authkit-css';
+import { applyTheme } from '@ssojet/ssokit-css';
 
-const element = document.querySelector('.ak-root');
+const element = document.querySelector('.sk-root');
 applyTheme(element, 'dark');
 
 // Or with custom tokens
@@ -50,7 +50,7 @@ applyTheme(element, {
 ```javascript
 // tailwind.config.js
 module.exports = {
-  presets: [require('@ssojet/authkit-css/tailwind/preset.cjs')],
+  presets: [require('@ssojet/ssokit-css/tailwind/preset.cjs')],
   content: ['./node_modules/@ssojet/**/*.{js,ts,jsx,tsx}', './app/**/*.{ts,tsx}'],
 };
 ```
@@ -58,7 +58,7 @@ module.exports = {
 Then use Tailwind utilities:
 
 ```tsx
-<button className="bg-ak-primary text-ak-primary-fg rounded-ak h-ak-input">Click me</button>
+<button className="bg-sk-primary text-sk-primary-fg rounded-sk h-sk-input">Click me</button>
 ```
 
 ## Theme Presets
@@ -84,24 +84,24 @@ Professional, polished look with refined typography.
 Override any CSS variable:
 
 ```css
-.ak-root {
-  --ak-primary: #8b5cf6;
-  --ak-radius: 16px;
-  --ak-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+.sk-root {
+  --sk-primary: #8b5cf6;
+  --sk-radius: 16px;
+  --sk-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
 }
 ```
 
 ## Available CSS Variables
 
-**Colors:** `--ak-bg`, `--ak-fg`, `--ak-primary`, `--ak-danger`, `--ak-success`, `--ak-warning`, `--ak-info`, `--ak-border`
+**Colors:** `--sk-bg`, `--sk-fg`, `--sk-primary`, `--sk-danger`, `--sk-success`, `--sk-warning`, `--sk-info`, `--sk-border`
 
-**Layout:** `--ak-radius`, `--ak-spacing`, `--ak-shadow`
+**Layout:** `--sk-radius`, `--sk-spacing`, `--sk-shadow`
 
-**Typography:** `--ak-font-size`, `--ak-font-family`, `--ak-line-height`
+**Typography:** `--sk-font-size`, `--sk-font-family`, `--sk-line-height`
 
-**Input:** `--ak-input-h`
+**Input:** `--sk-input-h`
 
-**Focus:** `--ak-ring`
+**Focus:** `--sk-ring`
 
 See `src/tokens.css` for the complete list.
 

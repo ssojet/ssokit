@@ -2,45 +2,77 @@
   "name": "@ssojet/ssokit-team",
   "version": "0.1.0",
   "description": "Drop-in TeamManager widget for SSOJet AuthKit",
+  "keywords": [
+    "ssojet",
+    "ssokit",
+    "react",
+    "team-management"
+  ],
+  "homepage": "https://github.com/ssojet/ssokit/tree/main/packages/ssokit-team#readme",
+  "bugs": {
+    "url": "https://github.com/ssojet/ssokit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ssojet/ssokit.git",
+    "directory": "packages/ssokit-team"
+  },
+  "license": "MIT",
+  "author": "SSOJet Team",
   "type": "module",
-  "main": "./dist/index.js",
-  "module": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/styles.css"
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
   },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
     "lint": "eslint src --ext .ts,.tsx",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints styles.css",
+    "clean": "rm -rf dist .turbo"
+  },
+  "dependencies": {
+    "@ssojet/ssokit-core": "workspace:^",
+    "@ssojet/ssokit-css": "workspace:^",
+    "@ssojet/ssokit-next": "workspace:^"
   },
   "peerDependencies": {
     "react": "^18.0.0",
     "react-dom": "^18.0.0"
   },
-  "dependencies": {
-    "@ssojet/ssokit-core": "0.1.0",
-    "@ssojet/ssokit-css": "0.1.0",
-    "@ssojet/ssokit-next": "0.1.0",
-    "@ssojet/ssokit-react": "0.1.0"
-  },
   "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "^18.2.47",
     "@types/react-dom": "^18.2.18",
+    "jsdom": "^25.0.1",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "tsup": "^8.0.1",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "vitest": "^1.6.1"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "provenance": true
   }
 }

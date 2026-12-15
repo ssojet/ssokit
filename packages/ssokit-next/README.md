@@ -1,4 +1,4 @@
-# @ssojet/authkit-next
+# @ssojet/ssokit-next
 
 Next.js App Router helpers and route handlers for SSOJet AuthKit.
 
@@ -12,7 +12,7 @@ Next.js App Router helpers and route handlers for SSOJet AuthKit.
 ## Installation
 
 ```bash
-pnpm add @ssojet/authkit-next @ssojet/authkit-core
+pnpm add @ssojet/ssokit-next @ssojet/ssokit-core
 ```
 
 ## Setup
@@ -22,16 +22,31 @@ pnpm add @ssojet/authkit-next @ssojet/authkit-core
 ```bash
 # .env.local
 SSOJET_BASE=https://api.ssojet.com
-SSOJET_API_KEY=sk_live_xxx
 ```
 
 ### 2. Create Route Handlers
 
+Every handler calls the SSOJet API with the signed-in user's own access token,
+so SSOJet decides what that user may do in each organization. You supply the
+token; without one the handler answers 401 and calls nothing upstream. Never
+return a management or API key from `getAccessToken`.
+
+```typescript
+// lib/authkit.ts
+import { getServerSession } from 'next-auth';
+import { authOptions } from './auth';
+
+export async function getAccessToken() {
+  return (await getServerSession(authOptions))?.accessToken;
+}
+```
+
 ```typescript
 // app/api/authkit/orgs/[orgId]/route.ts
-import { createRouteHandlers } from '@ssojet/authkit-next/routes';
+import { createRouteHandlers } from '@ssojet/ssokit-next/routes';
+import { getAccessToken } from '@/lib/authkit';
 
-const handlers = createRouteHandlers();
+const handlers = createRouteHandlers({ getAccessToken });
 
 export const GET = handlers.getOrganization;
 export const PATCH = handlers.updateOrganization;
@@ -39,9 +54,10 @@ export const PATCH = handlers.updateOrganization;
 
 ```typescript
 // app/api/authkit/orgs/[orgId]/members/route.ts
-import { createRouteHandlers } from '@ssojet/authkit-next/routes';
+import { createRouteHandlers } from '@ssojet/ssokit-next/routes';
+import { getAccessToken } from '@/lib/authkit';
 
-const handlers = createRouteHandlers();
+const handlers = createRouteHandlers({ getAccessToken });
 
 export const GET = handlers.listMembers;
 export const POST = handlers.addMember;
@@ -49,9 +65,10 @@ export const POST = handlers.addMember;
 
 ```typescript
 // app/api/authkit/orgs/[orgId]/members/[memberId]/route.ts
-import { createRouteHandlers } from '@ssojet/authkit-next/routes';
+import { createRouteHandlers } from '@ssojet/ssokit-next/routes';
+import { getAccessToken } from '@/lib/authkit';
 
-const handlers = createRouteHandlers();
+const handlers = createRouteHandlers({ getAccessToken });
 
 export const PATCH = handlers.updateMember;
 export const DELETE = handlers.removeMember;
@@ -78,7 +95,7 @@ export const DELETE = handlers.removeMember;
 ## Direct Client Usage
 
 ```typescript
-import { SSOJetClient } from '@ssojet/authkit-next';
+import { SSOJetClient } from '@ssojet/ssokit-next';
 
 const client = new SSOJetClient();
 

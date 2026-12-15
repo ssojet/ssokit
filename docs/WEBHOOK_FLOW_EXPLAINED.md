@@ -510,9 +510,7 @@ import { createWebhookHandler } from '@ssojet/ssokit-webhooks';
 
 const handler = createWebhookHandler({
   secret: process.env.SSOJET_WEBHOOK_SECRET!,
-  handlers: {
-    /* ... */
-  },
+  handlers: {/* ... */},
 });
 
 export async function POST(request: Request) {
@@ -544,9 +542,7 @@ router.post(
   express.raw({ type: 'application/json' }), // IMPORTANT!
   createExpressWebhookHandler({
     secret: process.env.SSOJET_WEBHOOK_SECRET!,
-    handlers: {
-      /* ... */
-    },
+    handlers: {/* ... */},
   })
 );
 

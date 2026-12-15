@@ -1,164 +1,170 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ApiError, ConfigError } from '@ssojet/ssokit-core/errors';
 import { SSOJetClient } from '../client.js';
 
 /**
- * Factory for creating Next.js App Router route handlers
+ * Route params. Next.js 15 passes them as a Promise, Next.js 14 as a plain
+ * object; awaiting works for both.
  */
-export function createRouteHandlers() {
-  const client = new SSOJetClient();
+type Params<P> = { params: P | Promise<P> };
+
+type OrgParams = { orgId: string };
+type MemberParams = { orgId: string; memberId: string };
+type InviteParams = { orgId: string; inviteId: string };
+type UserParams = { userId: string };
+
+export interface RouteHandlerOptions {
+  /**
+   * Returns the signed-in user's SSOJet access token for this request, or
+   * null/undefined when there is no session. The handlers call the SSOJet API
+   * with this token, so SSOJet enforces what the user may do in each tenant.
+   * Without a token the handler answers 401 and makes no upstream call.
+   *
+   * Never return a management/API key here: it would let any signed-in user
+   * act on every tenant.
+   */
+  getAccessToken: (
+    req: NextRequest
+  ) => Promise<string | null | undefined> | string | null | undefined;
+  /** SSOJet API base URL. Default: the SSOJET_BASE environment variable. */
+  baseUrl?: string;
+  /** Client ID sent as `client_id`. Default: DEFAULT_SSOJET_CLIENT_ID. */
+  clientId?: string;
+}
+
+class BadRequest extends Error {}
+
+function errorResponse(err: unknown): NextResponse {
+  if (err instanceof BadRequest) {
+    return NextResponse.json({ error: err.message }, { status: 400 });
+  }
+  if (err instanceof ApiError) {
+    const status = err.statusCode && err.statusCode >= 400 ? err.statusCode : 502;
+    return NextResponse.json({ error: err.message }, { status });
+  }
+  // Anything else is a bug or a misconfiguration on this server: do not send
+  // its message (paths, env var names, stack details) to the browser.
+  console.error('[ssokit-next] route handler error:', err);
+  return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+}
+
+async function jsonBody(req: NextRequest): Promise<unknown> {
+  try {
+    return await req.json();
+  } catch {
+    throw new BadRequest('Request body must be JSON');
+  }
+}
+
+/**
+ * Factory for creating Next.js App Router route handlers.
+ *
+ * @example
+ * ```ts
+ * const handlers = createRouteHandlers({
+ *   getAccessToken: async () => (await getServerSession(authOptions))?.accessToken,
+ * });
+ * export const GET = handlers.listMembers;
+ * ```
+ */
+export function createRouteHandlers(options: RouteHandlerOptions) {
+  if (!options || typeof options.getAccessToken !== 'function') {
+    throw new ConfigError(
+      'createRouteHandlers needs options.getAccessToken, which returns the signed-in ' +
+        "user's SSOJet access token. Unauthenticated proxying is not supported."
+    );
+  }
+
+  /** Runs `fn` with a client for the caller, or answers 401 if there is no session. */
+  function withClient<P>(
+    fn: (client: SSOJetClient, req: NextRequest, params: P) => Promise<unknown>
+  ) {
+    return async (req: NextRequest, ctx: Params<P>): Promise<NextResponse> => {
+      try {
+        const token = await options.getAccessToken(req);
+        if (!token) {
+          return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+        const client = new SSOJetClient(token, {
+          baseUrl: options.baseUrl,
+          clientId: options.clientId,
+        });
+        const params = await ctx.params;
+        const data = await fn(client, req, params);
+        return NextResponse.json(data ?? null);
+      } catch (err) {
+        return errorResponse(err);
+      }
+    };
+  }
 
   return {
     // GET /api/authkit/orgs/[orgId]
-    async getOrganization(_req: NextRequest, { params }: { params: { orgId: string } }) {
-      try {
-        const data = await client.getOrganization(params.orgId);
-        return NextResponse.json(data);
-      } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
-      }
-    },
+    getOrganization: withClient<OrgParams>((client, _req, p) => client.getOrganization(p.orgId)),
 
     // PATCH /api/authkit/orgs/[orgId]
-    async updateOrganization(req: NextRequest, { params }: { params: { orgId: string } }) {
-      try {
-        const body = await req.json();
-        const data = await client.updateOrganization(params.orgId, body);
-        return NextResponse.json(data);
-      } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
-      }
-    },
+    updateOrganization: withClient<OrgParams>(async (client, req, p) =>
+      client.updateOrganization(p.orgId, await jsonBody(req))
+    ),
 
     // GET /api/authkit/orgs/[orgId]/members
-    async listMembers(req: NextRequest, { params }: { params: { orgId: string } }) {
-      try {
-        const { searchParams } = new URL(req.url);
-        const queryParams: Record<string, string> = {};
-        searchParams.forEach((value, key) => {
-          queryParams[key] = value;
-        });
-
-        const data = await client.listMembers(params.orgId, queryParams);
-        return NextResponse.json(data);
-      } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
-      }
-    },
+    listMembers: withClient<OrgParams>((client, req, p) => {
+      const queryParams: Record<string, string> = {};
+      new URL(req.url).searchParams.forEach((value, key) => {
+        // client_id comes from configuration, never from the caller.
+        if (key !== 'client_id') queryParams[key] = value;
+      });
+      return client.listMembers(p.orgId, queryParams);
+    }),
 
     // POST /api/authkit/orgs/[orgId]/members
-    async addMember(req: NextRequest, { params }: { params: { orgId: string } }) {
-      try {
-        const body = await req.json();
-        const data = await client.addMember(params.orgId, body);
-        return NextResponse.json(data);
-      } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
-      }
-    },
+    addMember: withClient<OrgParams>(async (client, req, p) =>
+      client.addMember(p.orgId, await jsonBody(req))
+    ),
 
     // PATCH /api/authkit/orgs/[orgId]/members/[memberId]
-    async updateMember(
-      req: NextRequest,
-      { params }: { params: { orgId: string; memberId: string } }
-    ) {
-      try {
-        const body = await req.json();
-        const data = await client.updateMember(params.orgId, params.memberId, body);
-        return NextResponse.json(data);
-      } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
-      }
-    },
+    updateMember: withClient<MemberParams>(async (client, req, p) =>
+      client.updateMember(p.orgId, p.memberId, await jsonBody(req))
+    ),
 
     // DELETE /api/authkit/orgs/[orgId]/members/[memberId]
-    async removeMember(
-      _req: NextRequest,
-      { params }: { params: { orgId: string; memberId: string } }
-    ) {
-      try {
-        // Remove member using the new API signature
-        const result = await client.removeMember(params.orgId, params.memberId);
-        return NextResponse.json(result);
-      } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
-      }
-    },
+    removeMember: withClient<MemberParams>((client, _req, p) =>
+      client.removeMember(p.orgId, p.memberId)
+    ),
 
     // GET /api/authkit/orgs/[orgId]/invites
-    async listInvites(_req: NextRequest, { params }: { params: { orgId: string } }) {
-      try {
-        const data = await client.listInvites(params.orgId);
-        return NextResponse.json(data);
-      } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
-      }
-    },
+    listInvites: withClient<OrgParams>((client, _req, p) => client.listInvites(p.orgId)),
 
     // POST /api/authkit/orgs/[orgId]/invites
-    async createInvite(req: NextRequest, { params }: { params: { orgId: string } }) {
-      try {
-        const body = await req.json();
-        const data = await client.createInvite(params.orgId, body);
-        return NextResponse.json(data);
-      } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
-      }
-    },
+    createInvite: withClient<OrgParams>(async (client, req, p) =>
+      client.createInvite(p.orgId, await jsonBody(req))
+    ),
 
     // POST /api/authkit/orgs/[orgId]/invites/resend
-    async resendInvite(req: NextRequest, { params }: { params: { orgId: string } }) {
-      try {
-        const payload = await req.json();
-        const data = await client.resendInvite(params.orgId, payload);
-        return NextResponse.json(data);
-      } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
-      }
-    },
+    resendInvite: withClient<OrgParams>(async (client, req, p) =>
+      client.resendInvite(
+        p.orgId,
+        (await jsonBody(req)) as Parameters<SSOJetClient['resendInvite']>[1]
+      )
+    ),
 
     // DELETE /api/authkit/orgs/[orgId]/invites/[inviteId]
-    async revokeInvite(
-      _req: NextRequest,
-      { params }: { params: { orgId: string; inviteId: string } }
-    ) {
-      try {
-        const data = await client.revokeInvite(params.orgId, params.inviteId);
-        return NextResponse.json(data);
-      } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
-      }
-    },
+    revokeInvite: withClient<InviteParams>((client, _req, p) =>
+      client.revokeInvite(p.orgId, p.inviteId)
+    ),
 
     // GET /api/authkit/orgs/[orgId]/audit
-    async listAuditEvents(req: NextRequest, { params }: { params: { orgId: string } }) {
-      try {
-        const { searchParams } = new URL(req.url);
-        const cursor = searchParams.get('cursor') || undefined;
-        const data = await client.listAuditEvents(params.orgId, cursor);
-        return NextResponse.json(data);
-      } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
-      }
-    },
+    listAuditEvents: withClient<OrgParams>((client, req, p) => {
+      const cursor = new URL(req.url).searchParams.get('cursor') || undefined;
+      return client.listAuditEvents(p.orgId, cursor);
+    }),
 
     // GET /api/authkit/orgs/[orgId]/roles
-    async listRoles(_req: NextRequest, _params: { params: { orgId: string } }) {
-      try {
-        const data = await client.listRoles();
-        return NextResponse.json(data);
-      } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
-      }
-    },
+    listRoles: withClient<OrgParams>((client) => client.listRoles()),
 
     // GET /api/authkit/users/[userId]/orgs
-    async listUserOrganizations(_req: NextRequest, { params }: { params: { userId: string } }) {
-      try {
-        const data = await client.listUserOrganizations(params.userId);
-        return NextResponse.json(data);
-      } catch (err: any) {
-        return NextResponse.json({ error: err.message }, { status: err.statusCode || 500 });
-      }
-    },
+    listUserOrganizations: withClient<UserParams>((client, _req, p) =>
+      client.listUserOrganizations(p.userId)
+    ),
   };
 }

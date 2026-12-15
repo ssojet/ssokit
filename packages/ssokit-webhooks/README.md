@@ -1,4 +1,4 @@
-# @ssojet/authkit-webhooks
+# @ssojet/ssokit-webhooks
 
 Webhook verification and SCIM 2.0 provisioning for SSOJet AuthKit.
 
@@ -12,13 +12,13 @@ Webhook verification and SCIM 2.0 provisioning for SSOJet AuthKit.
 ## Installation
 
 ```bash
-pnpm add @ssojet/authkit-webhooks @ssojet/authkit-core
+pnpm add @ssojet/ssokit-webhooks @ssojet/ssokit-core
 ```
 
 ## Webhook Verification
 
 ```typescript
-import { verifySignature } from '@ssojet/authkit-webhooks';
+import { verifySignature } from '@ssojet/ssokit-webhooks';
 
 const isValid = verifySignature({
   rawBody: request.body, // Raw Buffer or string
@@ -31,7 +31,7 @@ const isValid = verifySignature({
 ## SCIM Client
 
 ```typescript
-import { createScimClient } from '@ssojet/authkit-webhooks';
+import { createScimClient } from '@ssojet/ssokit-webhooks';
 
 const scim = createScimClient({
   baseUrl: process.env.SCIM_BASE_URL,
@@ -59,7 +59,7 @@ import {
   parseEvent,
   createScimClient,
   handleEventToSCIM,
-} from '@ssojet/authkit-webhooks';
+} from '@ssojet/ssokit-webhooks';
 
 // In your webhook route handler
 const rawBody = await request.arrayBuffer();

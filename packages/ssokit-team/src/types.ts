@@ -7,7 +7,10 @@ export interface UIMember {
   id: string;
   email: string;
   name?: string;
+  /** The primary role, shown in the table. */
   role: string;
+  /** Every role the member holds in this organization. */
+  roles?: string[];
   joinedAt: string;
   updatedAt?: string;
   isActive?: boolean;
@@ -72,8 +75,7 @@ export interface AuditLogViewerProps {
  * Action types for members and invites
  */
 export type MemberAction =
-  | { type: 'update-role'; memberId: string; role: string }
-  | { type: 'remove'; memberId: string };
+  { type: 'update-role'; memberId: string; role: string } | { type: 'remove'; memberId: string };
 
 export type InviteAction =
   | { type: 'create'; email: string; role: string }

@@ -9,40 +9,62 @@
     "theme",
     "tailwind"
   ],
-  "homepage": "https://github.com/ssojet/ssojet-authkit#readme",
+  "homepage": "https://github.com/ssojet/ssokit/tree/main/packages/ssokit-css#readme",
+  "bugs": {
+    "url": "https://github.com/ssojet/ssokit/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ssojet/ssojet-authkit.git",
-    "directory": "packages/authkit-css"
+    "url": "git+https://github.com/ssojet/ssokit.git",
+    "directory": "packages/ssokit-css"
   },
   "license": "MIT",
   "author": "SSOJet Team",
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
-    "./tailwind/preset.cjs": "./tailwind/preset.cjs"
+    "./tailwind/preset.cjs": {
+      "types": "./tailwind/preset.d.cts",
+      "default": "./tailwind/preset.cjs"
+    },
+    "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
     "tailwind",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "lint": "eslint src",
+    "lint": "eslint src --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
-    "clean": "node -e \"require('fs').rmSync('dist', {recursive: true, force: true}); require('fs').rmSync('.turbo', {recursive: true, force: true})\""
+    "clean": "rm -rf dist .turbo",
+    "test": "vitest run",
+    "check:package": "publint --strict && attw --pack . --profile esm-only --exclude-entrypoints styles.css"
   },
   "devDependencies": {
     "@types/node": "^20.11.24",
     "tsup": "^8.0.2",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "vitest": "^1.3.1",
+    "jsdom": "^25.0.1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

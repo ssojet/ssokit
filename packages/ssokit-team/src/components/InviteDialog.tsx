@@ -28,12 +28,18 @@ export function InviteDialog({
   const dialogRef = useRef<HTMLDivElement>(null);
   const emailInputRef = useRef<HTMLInputElement>(null);
 
+  // The least privileged sensible default: a role named "member" if there is
+  // one, else the first role. Never fall through to whichever role is first
+  // after a reset, which may be Owner.
+  const defaultRole =
+    roles?.find((r) => r.name.toLowerCase() === 'member')?.name ?? roles?.[0]?.name ?? 'Member';
+
   // Set default role when roles are available
   useEffect(() => {
-    if (roles && roles.length > 0 && !roles.find((r) => r.name === role) && roles[0]) {
-      setRole(roles[0].name);
+    if (roles && roles.length > 0 && !roles.find((r) => r.name === role)) {
+      setRole(defaultRole);
     }
-  }, [roles, role]);
+  }, [roles, role, defaultRole]);
 
   // Focus management
   useEffect(() => {
@@ -72,14 +78,14 @@ export function InviteDialog({
       try {
         await onInvite(email, role);
         setEmail('');
-        setRole('member');
+        setRole(defaultRole);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to send invite');
       } finally {
         setSubmitting(false);
       }
     },
-    [email, role, onInvite]
+    [email, role, onInvite, defaultRole]
   );
 
   if (!isOpen) return null;

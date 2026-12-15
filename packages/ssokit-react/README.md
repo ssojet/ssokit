@@ -1,4 +1,4 @@
-# @ssojet/authkit-react
+# @ssojet/ssokit-react
 
 React hooks and context providers for SSOJet AuthKit.
 
@@ -12,7 +12,7 @@ React hooks and context providers for SSOJet AuthKit.
 ## Installation
 
 ```bash
-pnpm add @ssojet/authkit-react @ssojet/authkit-core
+pnpm add @ssojet/ssokit-react @ssojet/ssokit-core
 ```
 
 ## Usage
@@ -20,7 +20,7 @@ pnpm add @ssojet/authkit-react @ssojet/authkit-core
 ### Setup Provider
 
 ```tsx
-import { AuthKitProvider } from '@ssojet/authkit-react';
+import { AuthKitProvider } from '@ssojet/ssokit-react';
 
 function App() {
   return (
@@ -34,7 +34,7 @@ function App() {
 ### Use Hooks
 
 ```tsx
-import { useMembers, useInvites } from '@ssojet/authkit-react';
+import { useMembers, useInvites } from '@ssojet/ssokit-react';
 
 function TeamPage({ organizationId }: { organizationId: string }) {
   const members = useMembers(organizationId);

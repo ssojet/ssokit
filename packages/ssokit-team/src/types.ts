@@ -7,7 +7,10 @@ export interface UIMember {
   id: string;
   email: string;
   name?: string;
+  /** The primary role, shown in the table. */
   role: string;
+  /** Every role the member holds in this organization. */
+  roles?: string[];
   joinedAt: string;
   updatedAt?: string;
   isActive?: boolean;

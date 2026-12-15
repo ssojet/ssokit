@@ -15,7 +15,7 @@ The TeamManager is now completely self-contained and makes direct calls to SSOJe
 ### Step 1: Install the Package
 
 ```bash
-npm install @ssojet/authkit-team @ssojet/authkit-css
+npm install @ssojet/ssokit-team @ssojet/ssokit-css
 ```
 
 ### Step 2: Set Environment Variables
@@ -28,8 +28,8 @@ NEXT_PUBLIC_SSOJET_BASE=https://api.ssojet.com
 ### Step 3: Use the Component
 
 ```tsx
-import { TeamManager } from '@ssojet/authkit-team';
-import '@ssojet/authkit-team/styles.css';
+import { TeamManager } from '@ssojet/ssokit-team';
+import '@ssojet/ssokit-team/styles.css';
 
 function MyApp() {
   const userAccessToken = 'user_access_token_here'; // From your auth system
@@ -156,7 +156,7 @@ NEXT_PUBLIC_DEFAULT_SSOJET_CLIENT_ID=cli_d3vlr9k4
 Import the CSS styles:
 
 ```tsx
-import '@ssojet/authkit-team/styles.css';
+import '@ssojet/ssokit-team/styles.css';
 ```
 
 Or customize with your own CSS targeting the `.ak-team-manager` classes.

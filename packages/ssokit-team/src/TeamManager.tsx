@@ -8,6 +8,7 @@ import type { UIMember } from './types';
 import { MembersTable } from './components/MembersTable';
 import { InviteDialog } from './components/InviteDialog';
 import { AuditLogViewer } from './components/AuditLogViewer';
+import { DEFAULT_MANAGER_ROLES, canManageTeam as memberCanManage, parseRoleList } from './permissions';
 import '@ssojet/ssokit-css';
 
 /**
@@ -87,17 +88,13 @@ export function TeamManager({
     }
 
     // Check environment variable
-    const envRoles =
+    const envRoles = parseRoleList(
       typeof window !== 'undefined'
         ? process.env.NEXT_PUBLIC_SSOKIT_TEAM_MANAGER_ROLES
-        : process.env.SSOKIT_TEAM_MANAGER_ROLES;
+        : process.env.SSOKIT_TEAM_MANAGER_ROLES
+    );
 
-    if (envRoles) {
-      return envRoles.split(',').map((role) => role.trim());
-    }
-
-    // Default to Owner only
-    return ['Owner'];
+    return envRoles.length > 0 ? envRoles : DEFAULT_MANAGER_ROLES;
   }, [managerRoles]);
 
   // State
@@ -114,25 +111,13 @@ export function TeamManager({
   } | null>(null);
   const [actionLoading, setActionLoading] = useState<{ [key: string]: boolean }>({});
 
-  // Get current user's role in this organization
-  const currentUserRole = useMemo(() => {
-    console.log('currentUserId', currentUserId);
-    console.log('members', members);
-    console.log('allowedManagerRoles', allowedManagerRoles);
-    if (!currentUserId) return null;
-    const currentMember = members.find((m) => m.userId === currentUserId || m.id === currentUserId);
-    return currentMember?.role || null;
-  }, [currentUserId, members]);
-
-  // Check if current user has management permissions
+  // Whether the current user may manage the team. This only hides controls;
+  // the SSOJet API enforces the permission.
   const canManageTeam = useMemo(() => {
-    console.log('== Checking management permissions ==');
-    console.log('Current User Role:', currentUserRole);
-    console.log('Allowed Manager Roles:', allowedManagerRoles);
-
-    if (!currentUserRole) return false;
-    return allowedManagerRoles.includes(currentUserRole);
-  }, [currentUserRole, allowedManagerRoles]);
+    if (!currentUserId) return false;
+    const currentMember = members.find((m) => m.userId === currentUserId || m.id === currentUserId);
+    return memberCanManage(currentMember, allowedManagerRoles);
+  }, [currentUserId, members, allowedManagerRoles]);
 
   // Helper function to transform API user data to component format
   const transformUserToMember = useCallback((user: any, targetTenantId: string): UIMember => {
@@ -146,6 +131,7 @@ export function TeamManager({
       email: user.email,
       name: user.first_name || user.email.split('@')[0],
       role: primaryRole?.role_name || 'Member',
+      roles: (targetTenant?.roles ?? []).map((r: any) => r.role_name).filter(Boolean),
       joinedAt: user.created_at,
       updatedAt: user.modified_at,
       isActive: user.is_active,
@@ -234,7 +220,9 @@ export function TeamManager({
         await client.updateMemberRoles(organizationId, memberId, [role.id]);
         await fetchData();
       } catch (err) {
-        throw new Error(`Failed to update role: ${getErrorMessage(err)}`);
+        // MembersTable does not await this; report the failure here instead of
+        // throwing into an unhandled promise rejection.
+        setStatusMessage({ type: 'error', message: `Failed to update role: ${getErrorMessage(err)}` });
       }
     },
     [client, organizationId, fetchData, roles]
@@ -247,7 +235,10 @@ export function TeamManager({
         await fetchData();
         onMemberRemoved?.(memberId);
       } catch (err) {
-        throw new Error(`Failed to remove member: ${getErrorMessage(err)}`);
+        setStatusMessage({
+          type: 'error',
+          message: `Failed to remove member: ${getErrorMessage(err)}`,
+        });
       }
     },
     [client, organizationId, fetchData, onMemberRemoved]
@@ -311,7 +302,6 @@ export function TeamManager({
         const errorMessage = getErrorMessage(err);
         setStatusMessage({ type: 'error', message: `Failed to resend invite: ${errorMessage}` });
         setTimeout(() => setStatusMessage(null), 5000);
-        throw new Error(`Failed to resend invite: ${errorMessage}`);
       } finally {
         setActionLoading((prev) => ({ ...prev, [loadingKey]: false }));
       }
@@ -341,7 +331,6 @@ export function TeamManager({
         const errorMessage = getErrorMessage(err);
         setStatusMessage({ type: 'error', message: `Failed to delete invite: ${errorMessage}` });
         setTimeout(() => setStatusMessage(null), 5000);
-        throw new Error(`Failed to delete invite: ${errorMessage}`);
       } finally {
         setActionLoading((prev) => ({ ...prev, [loadingKey]: false }));
       }

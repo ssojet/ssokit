@@ -51,7 +51,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Create or update the Version Packages PR
         id: changesets
-        uses: changesets/action@v1
+        uses: changesets/action@v2
         with:
           # No `publish:` input on purpose: this job can never publish.
           version: pnpm version-packages

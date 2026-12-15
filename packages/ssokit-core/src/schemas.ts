@@ -413,28 +413,58 @@ export const WebhookTenantCreatedPayloadSchema = z.object({
 
 export type WebhookTenantCreatedPayload = z.infer<typeof WebhookTenantCreatedPayloadSchema>;
 
-export const WebhookEventSchema = z.object({
-  event: WebhookEventTypeSchema,
-  event_id: z.string(),
-  created_at: z.string(),
-  data: z.union([
-    WebhookMemberAddedPayloadSchema,
-    WebhookMemberRemovedPayloadSchema,
-    WebhookMemberRoleUpdatedPayloadSchema,
-    WebhookUserCreatedPayloadSchema,
-    WebhookUserUpdatedPayloadSchema,
-    WebhookUserDeletedPayloadSchema,
-    WebhookGroupCreatedPayloadSchema,
-    WebhookGroupUpdatedPayloadSchema,
-    WebhookGroupDeletedPayloadSchema,
-    WebhookUserGroupAddedPayloadSchema,
-    WebhookUserGroupRemovedPayloadSchema,
-    WebhookInvitationSentPayloadSchema,
-    WebhookInvitationAcceptedPayloadSchema,
-    WebhookInvitationRevokedPayloadSchema,
-    WebhookTenantCreatedPayloadSchema,
-  ]),
-});
+/**
+ * The payload schema for each event type. The event name decides which schema
+ * applies: a plain union of the payloads would accept a payload of another
+ * event type, and would pick the first schema that happens to match, dropping
+ * the fields only the right one knows (a `user.updated` payload that also
+ * carries `created_at` would be parsed as `user.created` and lose
+ * `modified_at`).
+ */
+export const WebhookPayloadSchemas = {
+  'team.member.added': WebhookMemberAddedPayloadSchema,
+  'team.member.removed': WebhookMemberRemovedPayloadSchema,
+  'team.member.role_updated': WebhookMemberRoleUpdatedPayloadSchema,
+  'user.created': WebhookUserCreatedPayloadSchema,
+  'user.updated': WebhookUserUpdatedPayloadSchema,
+  'user.deleted': WebhookUserDeletedPayloadSchema,
+  'group.created': WebhookGroupCreatedPayloadSchema,
+  'group.updated': WebhookGroupUpdatedPayloadSchema,
+  'group.deleted': WebhookGroupDeletedPayloadSchema,
+  'user.group.added': WebhookUserGroupAddedPayloadSchema,
+  'user.group.removed': WebhookUserGroupRemovedPayloadSchema,
+  'invitation.sent': WebhookInvitationSentPayloadSchema,
+  'invitation.accepted': WebhookInvitationAcceptedPayloadSchema,
+  'invitation.revoked': WebhookInvitationRevokedPayloadSchema,
+  'tenant.created': WebhookTenantCreatedPayloadSchema,
+} as const satisfies Record<WebhookEventType, z.ZodTypeAny>;
+
+function webhookEventOf<E extends WebhookEventType>(event: E) {
+  return z.object({
+    event: z.literal(event),
+    event_id: z.string(),
+    created_at: z.string(),
+    data: WebhookPayloadSchemas[event] as (typeof WebhookPayloadSchemas)[E],
+  });
+}
+
+export const WebhookEventSchema = z.discriminatedUnion('event', [
+  webhookEventOf('team.member.added'),
+  webhookEventOf('team.member.removed'),
+  webhookEventOf('team.member.role_updated'),
+  webhookEventOf('user.created'),
+  webhookEventOf('user.updated'),
+  webhookEventOf('user.deleted'),
+  webhookEventOf('group.created'),
+  webhookEventOf('group.updated'),
+  webhookEventOf('group.deleted'),
+  webhookEventOf('user.group.added'),
+  webhookEventOf('user.group.removed'),
+  webhookEventOf('invitation.sent'),
+  webhookEventOf('invitation.accepted'),
+  webhookEventOf('invitation.revoked'),
+  webhookEventOf('tenant.created'),
+]);
 
 export type WebhookEvent = z.infer<typeof WebhookEventSchema>;
 

@@ -1,5 +1,4 @@
-import { readSSOJetServerConfig } from '@ssojet/ssokit-core/config';
-import { ApiError } from '@ssojet/ssokit-core/errors';
+import { ApiError, ConfigError } from '@ssojet/ssokit-core/errors';
 
 // Lightweight logger for SSOJet client (to avoid circular dependencies)
 class SSOJetLogger {
@@ -38,8 +37,10 @@ class SSOJetLogger {
     );
 
     if (headers?.Authorization) {
+      // Never log any part of the token: a prefix of a short or JWT token is
+      // enough to identify it, and logs are kept far longer than tokens.
       console.log(
-        `${this.colors.magenta}│${this.colors.reset} ${this.colors.blue}🔑${this.colors.reset} Auth: ${headers.Authorization.substring(0, 20)}... ${this.colors.magenta}│${this.colors.reset}`
+        `${this.colors.magenta}│${this.colors.reset} ${this.colors.blue}🔑${this.colors.reset} Auth: Bearer [redacted] ${this.colors.magenta}│${this.colors.reset}`
       );
     }
 
@@ -101,6 +102,23 @@ class SSOJetLogger {
   }
 }
 
+/** Encodes a value as one URL path segment, so it cannot add or climb segments. */
+export function pathSegment(value: string): string {
+  if (typeof value !== 'string' || value.length === 0) {
+    throw new ApiError('Missing path parameter', 400);
+  }
+  return encodeURIComponent(value);
+}
+
+function query(params: Record<string, string | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') search.set(key, value);
+  }
+  const s = search.toString();
+  return s ? `?${s}` : '';
+}
+
 /**
  * SSOJet API client for server-side and client-side operations
  */
@@ -110,32 +128,29 @@ export class SSOJetClient {
   private clientId?: string;
 
   constructor(accessToken?: string, options?: { baseUrl?: string; clientId?: string }) {
-    // For client-side usage, baseUrl can be passed via options or NEXT_PUBLIC env var
-    // For server-side usage, it reads from server config
-    let serverConfig: ReturnType<typeof readSSOJetServerConfig> | null = null;
+    // Browser: options or the NEXT_PUBLIC_* variables. Server: options or
+    // SSOJET_BASE / DEFAULT_SSOJET_CLIENT_ID. The client authenticates with
+    // the access token it is given, so no API key is read or required.
+    const inBrowser = typeof window !== 'undefined';
 
     if (options?.baseUrl) {
       this.baseUrl = options.baseUrl;
-    } else if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_SSOJET_BASE) {
-      // Client-side: use public env var
+    } else if (inBrowser && process.env.NEXT_PUBLIC_SSOJET_BASE) {
       this.baseUrl = process.env.NEXT_PUBLIC_SSOJET_BASE;
+    } else if (!inBrowser && process.env.SSOJET_BASE) {
+      this.baseUrl = process.env.SSOJET_BASE;
     } else {
-      // Server-side: use server config
-      serverConfig = readSSOJetServerConfig();
-      this.baseUrl = serverConfig.baseUrl;
+      throw new ConfigError(
+        'SSOJet API base URL is not set. Pass options.baseUrl, or set ' +
+          (inBrowser ? 'NEXT_PUBLIC_SSOJET_BASE.' : 'SSOJET_BASE (e.g. https://api.ssojet.com).')
+      );
     }
 
-    // Set client ID from options or environment variables
     if (options?.clientId) {
       this.clientId = options.clientId;
-    } else if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_DEFAULT_SSOJET_CLIENT_ID) {
-      // Client-side: use public env var
+    } else if (inBrowser && process.env.NEXT_PUBLIC_DEFAULT_SSOJET_CLIENT_ID) {
       this.clientId = process.env.NEXT_PUBLIC_DEFAULT_SSOJET_CLIENT_ID;
-    } else if (serverConfig?.clientId) {
-      // Server-side: use from server config
-      this.clientId = serverConfig.clientId;
-    } else if (process.env.DEFAULT_SSOJET_CLIENT_ID) {
-      // Fallback: direct env var
+    } else if (!inBrowser && process.env.DEFAULT_SSOJET_CLIENT_ID) {
       this.clientId = process.env.DEFAULT_SSOJET_CLIENT_ID;
     }
 
@@ -190,7 +205,9 @@ export class SSOJetClient {
         );
       }
 
-      const responseData = await response.json();
+      // DELETE and some writes answer 204 No Content.
+      const text = await response.text();
+      const responseData = text ? JSON.parse(text) : undefined;
 
       if (isDebugEnabled) {
         SSOJetLogger.requestEnd(requestId, response.status, response.statusText, responseData);
@@ -211,11 +228,11 @@ export class SSOJetClient {
 
   // Organizations
   async getOrganization(orgId: string) {
-    return this.request(`/api/v1/auth/tenants/${orgId}`);
+    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}`);
   }
 
   async updateOrganization(orgId: string, data: any) {
-    return this.request(`/api/v1/auth/tenants/${orgId}`, {
+    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}`, {
       method: 'PUT',
       body: JSON.stringify(data),
     });
@@ -223,19 +240,18 @@ export class SSOJetClient {
 
   // Members
   async listMembers(orgId: string, params?: Record<string, string>) {
-    const query = params ? `?${new URLSearchParams(params).toString()}` : '';
-    return this.request(`/api/v1/auth/tenants/${orgId}/users${query}`);
+    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}/users${query(params ?? {})}`);
   }
 
   async addMember(orgId: string, data: any) {
-    return this.request(`/api/v1/auth/tenants/${orgId}/invitations`, {
+    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}/invitations`, {
       method: 'POST',
       body: JSON.stringify(data),
     });
   }
 
   async updateMember(orgId: string, memberId: string, data: any) {
-    return this.request(`/api/v1/auth/tenants/${orgId}/invitations/${memberId}`, {
+    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}/invitations/${pathSegment(memberId)}`, {
       method: 'PATCH',
       body: JSON.stringify(data),
     });
@@ -243,7 +259,7 @@ export class SSOJetClient {
 
   async removeMember(tenantId: string, userId: string) {
     // console.log('==== Removing member from SSOJetClient', { tenantId, userId });
-    return this.request(`/api/v1/auth/tenants/${tenantId}/users`, {
+    return this.request(`/api/v1/auth/tenants/${pathSegment(tenantId)}/users`, {
       method: 'DELETE',
       headers: {
         'Content-Type': 'application/json',
@@ -256,12 +272,11 @@ export class SSOJetClient {
 
   // Invites
   async listInvites(orgId: string, status?: string) {
-    const query = status ? `?status=${status}` : '';
-    return this.request(`/api/v1/auth/tenants/${orgId}/invitations${query}`);
+    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}/invitations${query({ status })}`);
   }
 
   async createInvite(orgId: string, data: any) {
-    return this.request(`/api/v1/auth/tenants/${orgId}/invitations`, {
+    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}/invitations`, {
       method: 'POST',
       body: JSON.stringify(data),
     });
@@ -277,28 +292,29 @@ export class SSOJetClient {
       invitation_id?: string;
     }
   ) {
-    return this.request(`/api/v1/auth/tenants/${orgId}/invitations/resend`, {
+    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}/invitations/resend`, {
       method: 'POST',
       body: JSON.stringify(payload),
     });
   }
 
   async deleteInvite(orgId: string, invitationId: string) {
-    return this.request(`/api/v1/auth/tenants/${orgId}/invitations?invitation_id=${invitationId}`, {
+    if (!invitationId) throw new ApiError('Missing path parameter', 400);
+    const q = query({ invitation_id: invitationId });
+    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}/invitations${q}`, {
       method: 'DELETE',
     });
   }
 
   async revokeInvite(orgId: string, inviteId: string) {
-    return this.request(`/api/v1/auth/tenants/${orgId}/invitations/${inviteId}`, {
+    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}/invitations/${pathSegment(inviteId)}`, {
       method: 'DELETE',
     });
   }
 
   // Audit
   async listAuditEvents(orgId: string, cursor?: string) {
-    const query = cursor ? `?cursor=${cursor}` : '';
-    return this.request(`/api/v1/auth/tenants/${orgId}/audit${query}`);
+    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}/audit${query({ cursor })}`);
   }
 
   // Roles
@@ -309,7 +325,7 @@ export class SSOJetClient {
   // Update member roles
   async updateMemberRoles(tenantId: string, userId: string, roleIds: string[]) {
     //console.log('==== Updating member roles from SSOJetClient', { tenantId, userId, roleIds });
-    return this.request(`/api/v1/auth/tenants/${tenantId}/users/${userId}/roles`, {
+    return this.request(`/api/v1/auth/tenants/${pathSegment(tenantId)}/users/${pathSegment(userId)}/roles`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -322,6 +338,6 @@ export class SSOJetClient {
 
   // User organizations
   async listUserOrganizations(userId: string) {
-    return this.request(`/api/v1/auth/users/${userId}/tenants`);
+    return this.request(`/api/v1/auth/users/${pathSegment(userId)}/tenants`);
   }
 }

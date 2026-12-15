@@ -8,7 +8,11 @@ import type { UIMember } from './types';
 import { MembersTable } from './components/MembersTable';
 import { InviteDialog } from './components/InviteDialog';
 import { AuditLogViewer } from './components/AuditLogViewer';
-import { DEFAULT_MANAGER_ROLES, canManageTeam as memberCanManage, parseRoleList } from './permissions';
+import {
+  DEFAULT_MANAGER_ROLES,
+  canManageTeam as memberCanManage,
+  parseRoleList,
+} from './permissions';
 import '@ssojet/ssokit-css';
 
 /**
@@ -222,7 +226,10 @@ export function TeamManager({
       } catch (err) {
         // MembersTable does not await this; report the failure here instead of
         // throwing into an unhandled promise rejection.
-        setStatusMessage({ type: 'error', message: `Failed to update role: ${getErrorMessage(err)}` });
+        setStatusMessage({
+          type: 'error',
+          message: `Failed to update role: ${getErrorMessage(err)}`,
+        });
       }
     },
     [client, organizationId, fetchData, roles]

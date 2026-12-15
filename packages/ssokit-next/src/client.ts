@@ -251,10 +251,13 @@ export class SSOJetClient {
   }
 
   async updateMember(orgId: string, memberId: string, data: any) {
-    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}/invitations/${pathSegment(memberId)}`, {
-      method: 'PATCH',
-      body: JSON.stringify(data),
-    });
+    return this.request(
+      `/api/v1/auth/tenants/${pathSegment(orgId)}/invitations/${pathSegment(memberId)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(data),
+      }
+    );
   }
 
   async removeMember(tenantId: string, userId: string) {
@@ -272,7 +275,9 @@ export class SSOJetClient {
 
   // Invites
   async listInvites(orgId: string, status?: string) {
-    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}/invitations${query({ status })}`);
+    return this.request(
+      `/api/v1/auth/tenants/${pathSegment(orgId)}/invitations${query({ status })}`
+    );
   }
 
   async createInvite(orgId: string, data: any) {
@@ -307,9 +312,12 @@ export class SSOJetClient {
   }
 
   async revokeInvite(orgId: string, inviteId: string) {
-    return this.request(`/api/v1/auth/tenants/${pathSegment(orgId)}/invitations/${pathSegment(inviteId)}`, {
-      method: 'DELETE',
-    });
+    return this.request(
+      `/api/v1/auth/tenants/${pathSegment(orgId)}/invitations/${pathSegment(inviteId)}`,
+      {
+        method: 'DELETE',
+      }
+    );
   }
 
   // Audit
@@ -325,15 +333,18 @@ export class SSOJetClient {
   // Update member roles
   async updateMemberRoles(tenantId: string, userId: string, roleIds: string[]) {
     //console.log('==== Updating member roles from SSOJetClient', { tenantId, userId, roleIds });
-    return this.request(`/api/v1/auth/tenants/${pathSegment(tenantId)}/users/${pathSegment(userId)}/roles`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        role_ids: roleIds,
-      }),
-    });
+    return this.request(
+      `/api/v1/auth/tenants/${pathSegment(tenantId)}/users/${pathSegment(userId)}/roles`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          role_ids: roleIds,
+        }),
+      }
+    );
   }
 
   // User organizations

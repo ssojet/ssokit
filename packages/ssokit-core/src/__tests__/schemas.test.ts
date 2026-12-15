@@ -16,8 +16,12 @@ describe('schemas', () => {
   });
 
   it('invite requests need a valid email and role', () => {
-    expect(CreateInviteRequestSchema.safeParse({ email: 'a@example.com', role: 'member' }).success).toBe(true);
-    expect(CreateInviteRequestSchema.safeParse({ email: 'nope', role: 'member' }).success).toBe(false);
+    expect(
+      CreateInviteRequestSchema.safeParse({ email: 'a@example.com', role: 'member' }).success
+    ).toBe(true);
+    expect(CreateInviteRequestSchema.safeParse({ email: 'nope', role: 'member' }).success).toBe(
+      false
+    );
     expect(AddMemberRequestSchema.safeParse({ role: 'superuser' }).success).toBe(false);
   });
 
@@ -25,7 +29,14 @@ describe('schemas', () => {
     const member = MemberSchema.parse({
       id: 'u1',
       email: 'a@example.com',
-      tenants: [{ tenant_id: 't', tenant_name: 'T', roles: [{ role_id: 'r', role_name: 'Owner', permissions: null }], status: 'active' }],
+      tenants: [
+        {
+          tenant_id: 't',
+          tenant_name: 'T',
+          roles: [{ role_id: 'r', role_name: 'Owner', permissions: null }],
+          status: 'active',
+        },
+      ],
       identities: [],
       source: 'sso',
       created_at: 'x',
@@ -36,7 +47,9 @@ describe('schemas', () => {
   });
 
   it('has a payload schema for every webhook event type', () => {
-    expect(Object.keys(WebhookPayloadSchemas).sort()).toEqual([...WebhookEventTypeSchema.options].sort());
+    expect(Object.keys(WebhookPayloadSchemas).sort()).toEqual(
+      [...WebhookEventTypeSchema.options].sort()
+    );
   });
 
   it('checks the data of a webhook event against its own type', () => {

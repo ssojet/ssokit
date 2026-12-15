@@ -58,7 +58,9 @@ export function verifySignature({
     throw new WebhookVerificationError('Missing webhook signature header');
   }
   if (!Number.isFinite(tolerance) || tolerance < 0) {
-    throw new WebhookVerificationError('Webhook tolerance must be a non-negative number of seconds');
+    throw new WebhookVerificationError(
+      'Webhook tolerance must be a non-negative number of seconds'
+    );
   }
 
   const body = typeof rawBody === 'string' ? rawBody : rawBody.toString('utf8');

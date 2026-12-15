@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ValidationError } from '@ssojet/ssokit-core/errors';
-import { isMemberAddedEvent, isUserCreatedEvent, isUserUpdatedEvent, parseEvent } from '../parser.js';
+import {
+  isMemberAddedEvent,
+  isUserCreatedEvent,
+  isUserUpdatedEvent,
+  parseEvent,
+} from '../parser.js';
 import { userCreated } from './helpers.js';
 
 describe('parseEvent', () => {

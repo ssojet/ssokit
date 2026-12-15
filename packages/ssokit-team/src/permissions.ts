@@ -12,7 +12,10 @@ export const DEFAULT_MANAGER_ROLES = ['Owner'];
  * This only decides what the widget shows. The SSOJet API must still refuse
  * what the user may not do; never rely on this check for security.
  */
-export function canManageTeam(member: UIMember | undefined | null, allowedRoles: string[]): boolean {
+export function canManageTeam(
+  member: UIMember | undefined | null,
+  allowedRoles: string[]
+): boolean {
   if (!member) return false;
   const allowed = new Set(allowedRoles.map((r) => r.trim().toLowerCase()).filter(Boolean));
   const held = member.roles && member.roles.length > 0 ? member.roles : [member.role];

@@ -75,8 +75,7 @@ export interface AuditLogViewerProps {
  * Action types for members and invites
  */
 export type MemberAction =
-  | { type: 'update-role'; memberId: string; role: string }
-  | { type: 'remove'; memberId: string };
+  { type: 'update-role'; memberId: string; role: string } | { type: 'remove'; memberId: string };
 
 export type InviteAction =
   | { type: 'create'; email: string; role: string }

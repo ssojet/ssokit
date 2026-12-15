@@ -158,7 +158,10 @@ describe('createExpressWebhookHandler', () => {
 
   it('answers 401 for a bad signature', async () => {
     const onUser = vi.fn();
-    const handle = createExpressWebhookHandler({ secret: SECRET, handlers: { 'user.created': onUser } });
+    const handle = createExpressWebhookHandler({
+      secret: SECRET,
+      handlers: { 'user.created': onUser },
+    });
     const res = fakeRes();
     await handle(
       { body: Buffer.from(body), headers: { 'x-ssojet-signature': header(body, nowSec(), 'x') } },

@@ -71,7 +71,9 @@ describe('TeamManager', () => {
   });
 
   it('shows the load error', async () => {
-    const client = fakeClient({ listMembers: vi.fn(async () => Promise.reject(new Error('boom'))) });
+    const client = fakeClient({
+      listMembers: vi.fn(async () => Promise.reject(new Error('boom'))),
+    });
     render(<TeamManager organizationId="org1" client={client} currentUserId="alice" />);
     expect((await screen.findByRole('alert')).textContent).toMatch(/Failed to load data: boom/);
   });

@@ -17,7 +17,10 @@ function mockFetch(responses: Array<Response | (() => Response)>) {
 }
 
 const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/scim+json' } });
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { 'content-type': 'application/scim+json' },
+  });
 
 const list = (resources: unknown[]) => ({
   schemas: ['urn:ietf:params:scim:api:messages:2.0:ListResponse'],
@@ -65,7 +68,10 @@ describe('ScimClient', () => {
   });
 
   it('treats 204 No Content as success (DELETE used to throw)', async () => {
-    const calls = mockFetch([new Response(null, { status: 204 }), new Response(null, { status: 204 })]);
+    const calls = mockFetch([
+      new Response(null, { status: 204 }),
+      new Response(null, { status: 204 }),
+    ]);
     await expect(client().deleteUser('u1')).resolves.toBeUndefined();
     await expect(client().deleteGroup('g1')).resolves.toBeUndefined();
     expect(calls.map((c) => c.init.method)).toEqual(['DELETE', 'DELETE']);

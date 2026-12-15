@@ -13,7 +13,12 @@ describe('errors', () => {
     [new ConfigError('c'), 'ConfigError', 'CONFIG_ERROR', 500],
     [new ApiError('a', 404, { x: 1 }), 'ApiError', 'API_ERROR', 404],
     [new ValidationError('v', []), 'ValidationError', 'VALIDATION_ERROR', 400],
-    [new WebhookVerificationError('w'), 'WebhookVerificationError', 'WEBHOOK_VERIFICATION_ERROR', 401],
+    [
+      new WebhookVerificationError('w'),
+      'WebhookVerificationError',
+      'WEBHOOK_VERIFICATION_ERROR',
+      401,
+    ],
     [new ScimError('s', 409, 'uniqueness'), 'ScimError', 'SCIM_ERROR', 409],
   ])('%s keeps its class, name, code and status', (err, name, code, status) => {
     expect(err).toBeInstanceOf(Error);

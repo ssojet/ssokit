@@ -11,8 +11,16 @@ vi.mock('node:crypto', async (importOriginal) => {
 
 const body = '{"event":"user.created"}';
 
-function verify(h: string, opts: { rawBody?: string | Buffer; secret?: string; tolerance?: number } = {}) {
-  return verifySignature({ rawBody: opts.rawBody ?? body, header: h, secret: opts.secret ?? SECRET, tolerance: opts.tolerance });
+function verify(
+  h: string,
+  opts: { rawBody?: string | Buffer; secret?: string; tolerance?: number } = {}
+) {
+  return verifySignature({
+    rawBody: opts.rawBody ?? body,
+    header: h,
+    secret: opts.secret ?? SECRET,
+    tolerance: opts.tolerance,
+  });
 }
 
 afterEach(() => {

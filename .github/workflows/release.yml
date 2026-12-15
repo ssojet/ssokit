@@ -1,44 +1,136 @@
 name: Release
 
+# Nothing is published unless a changeset released it.
+#
+# On push to main:
+#   1. `version` opens or updates the "Version Packages" PR when .changeset/
+#      has changesets. It never publishes.
+#   2. When there are no pending changesets (e.g. the Version Packages PR was
+#      just merged), `publish` runs scripts/release.mjs. It publishes only the
+#      packages whose version is not on npm AND has a CHANGELOG.md entry, which
+#      only `changeset version` writes. Unreleased versions (today: every
+#      0.1.0) are reported as blocked and skipped.
+#
+# workflow_dispatch re-runs the publish job, e.g. after a failed publish.
+# It defaults to a dry run.
+
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Pack and run `npm publish --dry-run` only
+        type: boolean
+        default: true
 
-concurrency: ${{ github.workflow }}-${{ github.ref }}
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  release:
-    name: Release
+  version:
+    name: Version Packages PR
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      hasChangesets: ${{ steps.changesets.outputs.hasChangesets }}
     steps:
-      - uses: actions/checkout@v4
-      
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          node-version: '18'
-          registry-url: 'https://registry.npmjs.org'
-      
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v2
-        with:
-          version: 8
-      
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      
-      - name: Build packages
-        run: pnpm -r build
-      
-      - name: Create Release Pull Request or Publish
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Create or update the Version Packages PR
         id: changesets
         uses: changesets/action@v1
         with:
-          publish: pnpm release
-          commit: 'chore: release packages'
-          title: 'chore: release packages'
+          # No `publish:` input on purpose: this job can never publish.
+          version: pnpm version-packages
+          commit: 'chore: version packages'
+          title: 'chore: version packages'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  publish:
+    name: Publish to npm (provenance)
+    needs: version
+    # On push only when no changesets are pending; always on workflow_dispatch
+    # (where `version` is skipped).
+    if: >-
+      always() &&
+      (github.event_name == 'workflow_dispatch' ||
+       (needs.version.result == 'success' && needs.version.outputs.hasChangesets == 'false'))
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: write # push the release tags
+      id-token: write # npm trusted publishing (OIDC) and provenance
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - name: Require npm >= 11.5.1 (trusted publishing)
+        run: |
+          npm --version
+          node -e "const [a,b,c]=process.argv[1].split('.').map(Number);process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)" "$(npm --version)" \
+            || npm install -g npm@^11.5.1
+          npm --version
+      - run: pnpm install --frozen-lockfile
+
+      - name: Release plan
+        id: plan
+        run: pnpm release:plan
+
+      - name: Nothing released
+        if: steps.plan.outputs.releasable == '0'
+        run: |
+          echo "::notice::Nothing to publish. Blocked (unreleased) versions: ${{ steps.plan.outputs.blocked }}. Add a changeset to release a package."
+
+      # Full verification before anything is uploaded.
+      - if: steps.plan.outputs.releasable != '0'
+        run: pnpm format:check
+      - if: steps.plan.outputs.releasable != '0'
+        run: pnpm lint
+      - if: steps.plan.outputs.releasable != '0'
+        run: pnpm typecheck
+      - if: steps.plan.outputs.releasable != '0'
+        run: pnpm build:packages
+      - if: steps.plan.outputs.releasable != '0'
+        run: pnpm check:directives
+      - if: steps.plan.outputs.releasable != '0'
+        run: pnpm test
+      - if: steps.plan.outputs.releasable != '0'
+        run: pnpm test:scripts
+      - if: steps.plan.outputs.releasable != '0'
+        run: pnpm check:packages
+
+      # npm tries the GitHub OIDC token (trusted publishing) first. NPM_TOKEN is
+      # only for the very first publish of each package, before a trusted
+      # publisher can be configured on npmjs.com; delete it afterwards.
+      - name: Publish
+        if: steps.plan.outputs.releasable != '0'
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            node scripts/release.mjs publish --dry-run
+          else
+            pnpm release
+            git push origin --tags
+          fi
+        env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_PROVENANCE: 'true'

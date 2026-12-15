@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useCallback, useEffect, useMemo } from 'react';
-import { SSOJetClient } from '@ssojet/ssokit-next';
+import { SSOJetClient } from '@ssojet/ssokit-next/client';
 import { ApiError } from '@ssojet/ssokit-core/errors';
 import type { RoleDefinition } from '@ssojet/ssokit-core';
 import type { UIMember } from './types';

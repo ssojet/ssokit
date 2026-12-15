@@ -68,7 +68,7 @@ export function applyThemeVars(element: HTMLElement, tokens: ThemeTokens): void 
   Object.entries(tokens).forEach(([key, value]) => {
     if (value !== undefined) {
       // Convert camelCase to kebab-case
-      const cssVar = `--ak-${key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}`;
+      const cssVar = `--sk-${key.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}`;
       element.style.setProperty(cssVar, String(value));
     }
   });
@@ -80,14 +80,14 @@ export function applyThemeVars(element: HTMLElement, tokens: ThemeTokens): void 
 export function applyThemePreset(element: HTMLElement, preset: ThemePreset): void {
   // Remove existing theme classes
   element.classList.remove(
-    'ak-theme-light',
-    'ak-theme-dark',
-    'ak-theme-minimal',
-    'ak-theme-enterprise'
+    'sk-theme-light',
+    'sk-theme-dark',
+    'sk-theme-minimal',
+    'sk-theme-enterprise'
   );
 
   // Add new theme class
-  element.classList.add(`ak-theme-${preset}`);
+  element.classList.add(`sk-theme-${preset}`);
 }
 
 /**

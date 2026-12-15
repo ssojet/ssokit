@@ -38,8 +38,8 @@
     "clean": "rm -rf dist .turbo"
   },
   "dependencies": {
-    "@ssojet/ssokit-core": "0.1.0",
-    "@ssojet/ssokit-css": "0.1.0"
+    "@ssojet/ssokit-core": "workspace:^",
+    "@ssojet/ssokit-css": "workspace:^"
   },
   "peerDependencies": {
     "react": "^18.0.0"

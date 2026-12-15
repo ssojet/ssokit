@@ -12,6 +12,9 @@ export default defineConfig({
   loader: {
     '.css': 'css',
   },
+  // The widget is a client component. Keep the banner and never set
+  // `treeshake: true` (its Rollup pass strips the directive); see
+  // scripts/check-directives.mjs.
   banner: {
     js: `'use client';`,
   },

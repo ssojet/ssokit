@@ -8,15 +8,19 @@
     "core",
     "types"
   ],
-  "homepage": "https://github.com/ssojet/ssojet-authkit#readme",
+  "homepage": "https://github.com/ssojet/ssokit/tree/main/packages/ssokit-core#readme",
+  "bugs": {
+    "url": "https://github.com/ssojet/ssokit/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ssojet/ssojet-authkit.git",
-    "directory": "packages/authkit-core"
+    "url": "git+https://github.com/ssojet/ssokit.git",
+    "directory": "packages/ssokit-core"
   },
   "license": "MIT",
   "author": "SSOJet Team",
   "type": "module",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -29,21 +33,24 @@
     "./errors": {
       "types": "./dist/errors.d.ts",
       "import": "./dist/errors.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "lint": "eslint src",
+    "lint": "eslint src --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "clean": "rm -rf dist .turbo"
+    "clean": "rm -rf dist .turbo",
+    "check:package": "publint --strict && attw --pack . --profile esm-only"
   },
   "dependencies": {
     "zod": "^3.22.4"
@@ -53,5 +60,12 @@
     "tsup": "^8.0.2",
     "typescript": "^5.3.3",
     "vitest": "^1.3.1"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

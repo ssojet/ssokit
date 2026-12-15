@@ -1,5 +1,5 @@
 {
-  "name": "@ssojet/authkit-monorepo",
+  "name": "@ssojet/ssokit-monorepo",
   "version": "0.1.0",
   "private": true,
   "description": "SSOJet AuthKit - Production-grade team management UI + webhook-driven SCIM provisioning",
@@ -11,10 +11,10 @@
     "webhooks",
     "authentication"
   ],
-  "homepage": "https://github.com/ssojet/ssojet-authkit#readme",
+  "homepage": "https://github.com/ssojet/ssokit#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ssojet/ssojet-authkit.git"
+    "url": "git+https://github.com/ssojet/ssokit.git"
   },
   "license": "MIT",
   "author": "SSOJet Team",
@@ -34,9 +34,11 @@
     "version-packages": "changeset version",
     "release": "pnpm run build && changeset publish",
     "check:directives": "node scripts/check-directives.mjs",
-    "test:scripts": "node --test scripts/*.test.mjs"
+    "test:scripts": "node --test scripts/*.test.mjs",
+    "check:packages": "pnpm --filter \"./packages/*\" run check:package"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
     "@changesets/cli": "^2.27.1",
     "@playwright/test": "^1.42.1",
     "@types/node": "^20.11.24",
@@ -45,6 +47,7 @@
     "eslint": "^8.57.0",
     "eslint-config-prettier": "^9.1.0",
     "prettier": "^3.2.5",
+    "publint": "0.3.25",
     "tsup": "^8.0.2",
     "turbo": "^1.12.5",
     "typescript": "^5.3.3",

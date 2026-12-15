@@ -12,7 +12,7 @@
  * }
  */
 
-module.exports = {
+const preset = {
   theme: {
     extend: {
       colors: {
@@ -82,3 +82,8 @@ module.exports = {
   },
   plugins: [],
 };
+
+// Assigned one by one so that Node can see the names when this file is
+// imported from ESM (cjs-module-lexer does not read object literals).
+exports.theme = preset.theme;
+exports.plugins = preset.plugins;
